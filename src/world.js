@@ -2,47 +2,65 @@ export class World {
   constructor() {
     this.platforms = [
       // Zone 1: Temple Entrance
-      { x: -300, y: 500, w: 1150, h: 350 },
+      { x: -300, y: 500, w: 1150, h: 450 },
       { x: 420, y: 400, w: 160, h: 20 },
       { x: 650, y: 310, w: 180, h: 20 },
 
-      // Gap 1 -> Bamboo Clearing
-      { x: 980, y: 470, w: 500, h: 380 },
+      // Zone 2: Bamboo Clearing & Pillars
+      { x: 980, y: 470, w: 500, h: 480 },
       { x: 1120, y: 360, w: 150, h: 20 },
-
-      // Zone 2: Parkour Pillars
-      { x: 1610, y: 430, w: 140, h: 420 },
+      { x: 1610, y: 430, w: 140, h: 520 },
       { x: 1840, y: 350, w: 170, h: 20 },
       { x: 2110, y: 270, w: 170, h: 20 },
       { x: 2400, y: 340, w: 170, h: 20 },
 
-      // Gap 2 -> Forest Shrine & Second Buddha
-      { x: 2700, y: 480, w: 850, h: 370 },
+      // Zone 3: Forest Shrine & Shadow Step Scroll
+      { x: 2700, y: 480, w: 850, h: 470 },
       { x: 2880, y: 370, w: 170, h: 20 },
       { x: 3140, y: 280, w: 190, h: 20 },
 
-      // Zone 3: High Canopy Ascent (Vertical Parkour!)
+      // Zone 4: High Canopy Ascent (Sky Tower Parkour)
       { x: 3670, y: 440, w: 230, h: 20 },
       { x: 3860, y: 340, w: 160, h: 20 },
       { x: 3650, y: 240, w: 160, h: 20 },
       { x: 3900, y: 150, w: 180, h: 20 },
-      { x: 4160, y: 180, w: 260, h: 20 }, // High ridge with ninja
+      { x: 4160, y: 180, w: 260, h: 20 },
       { x: 4510, y: 280, w: 170, h: 20 },
 
-      // Zone 4: Deep Bamboo Valley & 3rd Buddha
-      { x: 4430, y: 480, w: 1650, h: 370 },
+      // Zone 5: Deep Bamboo Valley
+      { x: 4430, y: 480, w: 1750, h: 470 },
       { x: 4950, y: 360, w: 220, h: 20 },
-      { x: 5320, y: 290, w: 200, h: 20 }
+      { x: 5320, y: 290, w: 200, h: 20 },
+      { x: 5680, y: 370, w: 190, h: 20 },
+
+      // Zone 6: Sunken Ravine (Deep Vertical Drop & Climb)
+      { x: 6340, y: 580, w: 320, h: 370 },
+      { x: 6820, y: 680, w: 920, h: 320 },
+      { x: 7020, y: 570, w: 160, h: 20 },
+      { x: 7280, y: 480, w: 160, h: 20 },
+      { x: 7540, y: 390, w: 180, h: 20 },
+      { x: 7850, y: 460, w: 720, h: 490 },
+
+      // Zone 7: Outer Temple Bridge & Final Sanctum
+      { x: 8740, y: 420, w: 220, h: 20 },
+      { x: 9120, y: 350, w: 220, h: 20 },
+      { x: 9500, y: 440, w: 1200, h: 510 },
+      { x: 9850, y: 330, w: 200, h: 20 },
+      { x: 10200, y: 250, w: 220, h: 20 },
+      { x: 10860, y: 440, w: 1600, h: 510 }
     ];
 
     this.statues = [
       { x: 180, y: 500, glow: 0 },
       { x: 3320, y: 480, glow: 0 },
-      { x: 4560, y: 480, glow: 0 }
+      { x: 4560, y: 480, glow: 0 },
+      { x: 7960, y: 460, glow: 0 },
+      { x: 11020, y: 440, glow: 0 }
     ];
 
     this.toriiGates = [
-      { x: 60, y: 500 }, { x: 2760, y: 480 }, { x: 4490, y: 480 }, { x: 5950, y: 480 }
+      { x: 60, y: 500 }, { x: 2760, y: 480 }, { x: 4490, y: 480 },
+      { x: 6890, y: 680 }, { x: 9580, y: 440 }, { x: 12300, y: 440 }
     ];
 
     this.scrolls = [
@@ -50,34 +68,30 @@ export class World {
     ];
 
     this.bambooLayers = [
-      this._generateBamboo(95, 0.25, '#0b161a', 18),
-      this._generateBamboo(75, 0.5, '#112328', 26)
+      this._generateBamboo(175, 0.25, '#0b161a', 18),
+      this._generateBamboo(135, 0.5, '#112328', 26)
     ];
 
-    this.leaves = Array.from({ length: 30 }, (_, i) => ({
-      x: i * 210, y: (i * 73) % 700, speedX: 25 + (i % 4) * 10, speedY: 18 + (i % 3) * 8, phase: i
+    this.leaves = Array.from({ length: 35 }, (_, i) => ({
+      x: i * 210, y: (i * 73) % 750, speedX: 25 + (i % 4) * 10, speedY: 18 + (i % 3) * 8, phase: i
     }));
   }
 
   _generateBamboo(count, parallax, color, width) {
     const stalks = [];
-    for (let i = 0; i < count; i++) {
-      stalks.push({ x: -400 + i * 115 + (i % 3) * 25, w: width + (i % 2) * 6 });
-    }
+    for (let i = 0; i < count; i++) stalks.push({ x: -400 + i * 115 + (i % 3) * 25, w: width + (i % 2) * 6 });
     return { parallax, color, stalks };
   }
 
   draw(ctx, cameraX, cameraY, viewW, viewH, time) {
-    ctx.fillStyle = '#081014';
-    ctx.fillRect(0, 0, viewW, viewH);
+    ctx.fillStyle = '#081014'; ctx.fillRect(0, 0, viewW, viewH);
 
-    const moonX = viewW * 0.75 - cameraX * 0.03;
-    const moonY = 125 - cameraY * 0.03;
+    const moonX = viewW * 0.75 - cameraX * 0.02;
+    const moonY = 125 - cameraY * 0.02;
     const moonGrad = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 130);
     moonGrad.addColorStop(0, 'rgba(230, 248, 240, 0.16)');
     moonGrad.addColorStop(1, 'rgba(230, 248, 240, 0)');
-    ctx.fillStyle = moonGrad;
-    ctx.beginPath(); ctx.arc(moonX, moonY, 130, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = moonGrad; ctx.beginPath(); ctx.arc(moonX, moonY, 130, 0, Math.PI * 2); ctx.fill();
 
     this.bambooLayers.forEach((layer) => {
       ctx.fillStyle = layer.color;
@@ -103,7 +117,7 @@ export class World {
     ctx.translate(-cameraX, -cameraY);
 
     this.toriiGates.forEach((g) => this._drawTorii(ctx, g));
-    this.statues.forEach((st) => this._drawStatue(ctx, st, time));
+    this.statues.forEach((st) => this._drawStatue(ctx, st));
     this.scrolls.forEach((sc) => { if (!sc.collected) this._drawScroll(ctx, sc, time); });
 
     this.platforms.forEach((p) => {
@@ -124,7 +138,7 @@ export class World {
     ctx.fillRect(g.x - 56, g.y - 142, 112, 11); ctx.fillRect(g.x - 46, g.y - 116, 92, 8);
   }
 
-  _drawStatue(ctx, st, time) {
+  _drawStatue(ctx, st) {
     const { x, y, glow } = st;
     if (glow > 0) {
       const grad = ctx.createRadialGradient(x, y - 62, 8, x, y - 62, 115);
