@@ -1,4 +1,4 @@
-export function drawSamurai(ctx, p, cameraX, cameraY) {
+export function drawSamurai(ctx, p, cameraX, cameraY) {?v=3
   p.shadowSmoke.forEach((s) => {
     ctx.fillStyle = `rgba(30, 42, 48, ${s.life * 0.65})`;
     ctx.beginPath(); ctx.arc(s.x - cameraX, s.y - cameraY, s.r, 0, Math.PI * 2); ctx.fill();
