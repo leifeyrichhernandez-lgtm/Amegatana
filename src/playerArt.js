@@ -25,19 +25,12 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   const isRunning = p.onGround && Math.abs(p.vx) > 10;
   const isDashing = p.dashTimer > 0;
   const attacking = p.attackTimer > 0;
-  const rawProg = attacking ? 1 - (p.attackTimer / p.attackDuration) : 0;
+  const t = attacking ? 1 - (p.attackTimer / p.attackDuration) : 0;
 
-  // Realistic 3-phase swing curve: Wind-up (0..0.2), Fast Strike (0.2..0.65), Follow-through (0.65..1)
-  let swing = 0;
-  if (attacking) {
-    if (rawProg < 0.2) swing = -0.25 * (rawProg / 0.2);
-    else if (rawProg < 0.65) swing = -0.25 + 1.35 * ((rawProg - 0.2) / 0.45);
-    else swing = 1.1 - 0.1 * ((rawProg - 0.65) / 0.35);
-  }
-
+  const swing = attacking ? (t < 0.18 ? -0.2 * (t / 0.18) : -0.2 + 1.2 * Math.sin(((t - 0.18) / 0.82) * (Math.PI / 2))) : 0;
   const runCycle = p.animTime * 15;
-  const lungeX = attacking && p.onGround ? Math.max(0, swing) * 6 : 0;
-  const bob = p.isMeditating || isDashing ? 0 : (isRunning ? Math.abs(Math.sin(runCycle)) * -4 : (attacking ? 2 : 0));
+  const lungeX = attacking ? Math.max(0, swing) * (p.comboStep === 2 ? 14 : 6) : 0;
+  const bob = p.isMeditating || isDashing ? 0 : (isRunning ? Math.abs(Math.sin(runCycle)) * -4 : (attacking ? 2.5 : 0));
 
   ctx.save();
   ctx.translate(cx + lungeX * p.facing, cy);
@@ -75,7 +68,8 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     drawLeg(rise ? 0.55 : 0.25, rise ? 0.65 : 0.4, '#11181c');
     drawLeg(rise ? -0.85 : -0.45, rise ? 1.15 : 0.7, '#1d2b30');
   } else if (attacking) {
-    drawLeg(0.45, -0.2, '#11181c'); drawLeg(-0.55, 0.45, '#1d2b30'); // Fumi-komi sword step!
+    const deep = p.comboStep === 2 ? 0.75 : 0.5;
+    drawLeg(deep, -0.15, '#11181c'); drawLeg(-deep - 0.1, 0.55, '#1d2b30');
   } else if (isRunning) {
     const s = Math.sin(runCycle);
     drawLeg(-s * 0.65, Math.max(0, s * 0.8), '#11181c');
@@ -84,10 +78,10 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     drawLeg(0.22, -0.15, '#11181c'); drawLeg(-0.25, 0.2, '#1d2b30');
   }
 
-  // Torso Twist & Kasa Hat
+  // Torso & Kasa Hat
   ctx.save();
   ctx.translate(0, -24 + bob);
-  const torsoRot = isDashing ? 0.55 : (attacking ? -0.12 + swing * 0.38 : (isRunning ? 0.18 : 0.05));
+  const torsoRot = isDashing ? 0.55 : (attacking ? (p.comboStep === 2 ? 0.35 : -0.15 + swing * 0.42) : (isRunning ? 0.18 : 0.05));
   ctx.rotate(torsoRot);
   ctx.fillStyle = '#22333b'; ctx.fillRect(-9, -22, 18, 22);
   ctx.fillStyle = '#334a54'; ctx.fillRect(-7, -20, 14, 4);
@@ -100,39 +94,69 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   ctx.strokeStyle = '#4a351d'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.restore();
 
-  // Two-Handed Katana Grip & Realistic Slash Arc
-  let armA = isDashing ? 1.15 : (isRunning ? -Math.sin(runCycle) * 0.4 - 0.3 : -0.35);
-  let swA = isDashing ? 0.45 : -0.65;
+  // Two-Handed Katana Pose per Attack Type
+  let bladeAngle = isDashing ? 2.6 : (isRunning ? -2.3 + Math.sin(runCycle) * 0.25 : -0.75);
+  let handX = isDashing ? -6 : (isRunning ? 4 : 7);
+  let handY = isDashing ? -28 : -31 + bob;
+
   if (attacking) {
-    if (p.attackDir === 'up') { armA = -0.5 - swing * 1.9; swA = -0.3 - swing * 1.4; }
-    else if (p.attackDir === 'down') { armA = -1.6 + swing * 2.5; swA = -1.2 + swing * 2.4; }
-    else { armA = -1.65 + swing * 2.45; swA = -1.35 + swing * 2.35; }
+    if (p.attackDir === 'up') {
+      bladeAngle = -0.3 - swing * 2.3; handX = 6 - swing * 4; handY = -36 - swing * 12;
+    } else if (p.attackDir === 'down') {
+      bladeAngle = 0.2 + swing * 2.3; handX = 6 - swing * 4; handY = -24 + swing * 10;
+    } else if (p.comboStep === 0) {
+      bladeAngle = -2.1 + swing * 2.85; handX = 4 + swing * 8; handY = -44 + swing * 18; // 1: Overhead downward
+    } else if (p.comboStep === 1) {
+      bladeAngle = 1.1 - swing * 2.55; handX = 4 + swing * 8; handY = -22 - swing * 16; // 2: Low upward slash
+    } else {
+      bladeAngle = 0.02; handX = 4 + swing * 18; handY = -31; // 3: Straight piercing thrust
+    }
   }
 
-  ctx.save();
-  ctx.translate(0, -41 + bob);
-  ctx.rotate(armA);
-  ctx.fillStyle = '#334a54'; ctx.fillRect(-5, -3, 10, 8);
-  ctx.fillStyle = '#1b282e'; ctx.fillRect(-3, 5, 6, 12);
-  ctx.fillStyle = '#decbb6'; ctx.fillRect(-3, 14, 6, 6); // Two hands on tsuka hilt
+  ctx.strokeStyle = '#24353d'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-2, -40 + bob); ctx.lineTo(handX - 3, handY); ctx.stroke();
+  ctx.strokeStyle = '#334a54';
+  ctx.beginPath(); ctx.moveTo(2, -40 + bob); ctx.lineTo(handX + 2, handY); ctx.stroke();
 
-  ctx.translate(0, 17); ctx.rotate(swA);
-  ctx.fillStyle = '#2b1d14'; ctx.fillRect(-12, -2, 14, 4); // Long katana hilt
+  ctx.save();
+  ctx.translate(handX, handY); ctx.rotate(bladeAngle);
+  ctx.fillStyle = '#decbb6'; ctx.fillRect(-7, -3, 9, 6);
+  ctx.fillStyle = '#2b1d14'; ctx.fillRect(-13, -2, 14, 4);
   ctx.fillStyle = '#d4af57'; ctx.fillRect(1, -5, 3, 10);
-  ctx.fillStyle = p.swordLevel === 0 ? '#96583b' : (p.swordLevel === 1 ? '#e2eef2' : '#94f2ff');
-  ctx.beginPath(); ctx.moveTo(4, -2); ctx.lineTo(44, -1.2); ctx.lineTo(48, 0); ctx.lineTo(44, 1.8); ctx.lineTo(4, 2); ctx.fill();
+  ctx.fillStyle = p.swordLevel === 0 ? '#a86442' : (p.swordLevel === 1 ? '#e2eef2' : '#94f2ff');
+  ctx.beginPath(); ctx.moveTo(4, -2.2); ctx.lineTo(46, -1.2); ctx.lineTo(50, 0); ctx.lineTo(46, 1.8); ctx.lineTo(4, 2.2); ctx.fill();
   ctx.restore();
 
-  // Tapered Realistic Motion-Blur Slash Trail (only during fast strike phase)
-  if (attacking && rawProg >= 0.18 && rawProg <= 0.85) {
-    const alpha = 1 - Math.abs(rawProg - 0.45) * 1.6;
-    ctx.strokeStyle = p.swordLevel === 0 ? `rgba(220, 145, 95, ${Math.max(0, alpha)})` : `rgba(170, 245, 255, ${Math.max(0, alpha)})`;
-    ctx.lineWidth = 6;
+  // Unique Visual Trail for Each Attack!
+  if (attacking && t > 0.12) {
+    const alpha = Math.max(0, Math.min(1, 1 - Math.abs(t - 0.5) * 1.6));
+    ctx.save();
+    ctx.fillStyle = p.swordLevel === 0 ? `rgba(225, 140, 85, ${alpha * 0.85})` : `rgba(140, 245, 255, ${alpha * 0.9})`;
     ctx.beginPath();
-    if (p.attackDir === 'up') ctx.arc(0, -42, 54, Math.PI * 1.15, Math.PI * 1.85);
-    else if (p.attackDir === 'down') ctx.arc(0, -14, 54, Math.PI * 0.15, Math.PI * 0.85);
-    else ctx.arc(6, -34, 56, -0.95, 0.85);
-    ctx.stroke();
+
+    if (p.attackDir === 'up') {
+      ctx.arc(0, -42, 58, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.arc(0, -34, 42, Math.PI * 1.85, Math.PI * 1.15, true);
+    } else if (p.attackDir === 'down') {
+      ctx.arc(0, -14, 58, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.arc(0, -22, 42, Math.PI * 0.85, Math.PI * 0.15, true);
+    } else if (p.comboStep === 0) {
+      // Attack 1: High downward arc
+      ctx.arc(6, -36, 60, -1.25, 0.45);
+      ctx.arc(12, -30, 44, 0.45, -1.25, true);
+    } else if (p.comboStep === 1) {
+      // Attack 2: Low upward rising arc
+      ctx.arc(6, -26, 60, -0.45, 1.25);
+      ctx.arc(12, -32, 44, 1.25, -0.45, true);
+    } else {
+      // Attack 3: Sharp forward thrust spear-wave!
+      ctx.moveTo(22, -39);
+      ctx.lineTo(86, -31);
+      ctx.lineTo(22, -23);
+      ctx.lineTo(36, -31);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
   }
 
   ctx.restore();
