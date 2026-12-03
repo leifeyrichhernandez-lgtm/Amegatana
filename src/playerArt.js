@@ -32,14 +32,25 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   ctx.save();
   ctx.translate(cx + lungeX * renderFacing, cy);
-  ctx.scale(renderFacing, 1);
 
+  // Sacred Dragon Armor Visual Aura & Orbiting Embers
+  if (p.abilities.armor) {
+    const aura = ctx.createRadialGradient(0, -28 + bob, 4, 0, -28 + bob, 38);
+    aura.addColorStop(0, 'rgba(255, 190, 60, 0.25)'); aura.addColorStop(1, 'rgba(255, 80, 50, 0)');
+    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, -28 + bob, 38, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd43b';
+    for (let i = 0; i < 3; i++) {
+      const a = p.animTime * 3.5 + i * 2.1;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 20, -28 + bob + Math.sin(a * 1.5) * 14, 2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  ctx.scale(renderFacing, 1);
   _drawDynamicScarf(ctx, p, bob, isDashing, isWallSliding);
 
   if (p.isMeditating) {
     _drawLevitatingMeditation(ctx, p, floatY);
-    ctx.restore();
-    return;
+    ctx.restore(); return;
   }
 
   const drawLeg = (thighA, kneeA, col) => {
@@ -47,7 +58,8 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     ctx.fillStyle = col;
     ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.lineTo(8, 14); ctx.lineTo(-7, 14); ctx.fill();
     ctx.translate(0, 13); ctx.rotate(kneeA);
-    ctx.fillStyle = '#1b262b'; ctx.fillRect(-3.5, 0, 7, 11);
+    ctx.fillStyle = p.abilities.armor ? '#5c1919' : '#1b262b'; ctx.fillRect(-3.5, 0, 7, 11);
+    if (p.abilities.armor) { ctx.fillStyle = '#fcc419'; ctx.fillRect(-3.5, 2, 7, 2); }
     ctx.fillStyle = '#d8cbb8'; ctx.fillRect(-3.5, 9, 9, 3);
     ctx.restore();
   };
@@ -67,17 +79,20 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     drawLeg(s * 0.65, Math.max(0, -s * 0.8), '#1d2b30');
   } else { drawLeg(0.22, -0.15, '#11181c'); drawLeg(-0.25, 0.2, '#1d2b30'); }
 
+  // Torso (Crimson & Gold Dragon Yoroi if Armor Relic is unlocked!)
   ctx.save(); ctx.translate(0, -24 + bob);
   ctx.rotate(isWallSliding ? -0.18 : (isDashing ? 0.55 : (attacking ? (p.comboStep === 2 ? 0.35 : -0.15 + swing * 0.42) : (isRunning ? 0.18 : 0.05))));
-  ctx.fillStyle = '#1e2d34'; ctx.fillRect(-10, -23, 20, 23);
-  ctx.fillStyle = '#2d434d'; ctx.fillRect(-9, -21, 18, 5);
-  ctx.fillStyle = '#d4af57'; ctx.fillRect(-9, -16, 18, 1.5);
+  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1e2d34'; ctx.fillRect(-10, -23, 20, 23);
+  ctx.fillStyle = p.abilities.armor ? '#a62626' : '#2d434d'; ctx.fillRect(-9, -21, 18, 5);
+  ctx.fillStyle = '#fcc419'; ctx.fillRect(-9, -16, 18, p.abilities.armor ? 2.5 : 1.5);
+  if (p.abilities.armor) { ctx.fillRect(-9, -11, 18, 2); ctx.fillRect(-11, -24, 6, 8); } // Golden Dragon Shoulder Guard!
   ctx.fillStyle = '#a82c2c'; ctx.fillRect(-10, -5, 20, 4.5);
   ctx.fillStyle = '#decbb6'; ctx.fillRect(-5, -33, 11, 10);
-  ctx.fillStyle = '#9e2b2b'; ctx.fillRect(-2, -26, 2, 4);
-  ctx.fillStyle = isDashing ? '#ffffff' : '#8ef0ff'; ctx.fillRect(1, -30, 4.5, 2.2);
+  ctx.fillStyle = isDashing ? '#ffffff' : (p.abilities.armor ? '#ffd43b' : '#8ef0ff'); ctx.fillRect(1, -30, 4.5, 2.2);
+
   ctx.fillStyle = '#8c683e'; ctx.beginPath(); ctx.moveTo(-26, -30); ctx.lineTo(0, -45); ctx.lineTo(26, -30); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#6b4e2d'; ctx.beginPath(); ctx.moveTo(-12, -37); ctx.lineTo(0, -45); ctx.lineTo(12, -37); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = p.abilities.armor ? '#fcc419' : '#6b4e2d';
+  ctx.beginPath(); ctx.moveTo(-12, -37); ctx.lineTo(0, -45); ctx.lineTo(12, -37); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#3d2b16'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.restore();
 
@@ -103,7 +118,8 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   ctx.strokeStyle = '#24353d'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-2, -40 + bob); ctx.lineTo(handX - 3, handY); ctx.stroke();
-  ctx.strokeStyle = '#334a54'; ctx.beginPath(); ctx.moveTo(2, -40 + bob); ctx.lineTo(handX + 2, handY); ctx.stroke();
+  ctx.strokeStyle = p.abilities.armor ? '#7a1c1c' : '#334a54';
+  ctx.beginPath(); ctx.moveTo(2, -40 + bob); ctx.lineTo(handX + 2, handY); ctx.stroke();
 
   ctx.save(); ctx.translate(handX, handY); ctx.rotate(bladeAngle);
   ctx.fillStyle = '#decbb6'; ctx.fillRect(-7, -3, 9, 6);
@@ -136,15 +152,10 @@ function _drawLevitatingMeditation(ctx, p, floatY) {
 
   ctx.save(); ctx.translate(0, floatY);
   ctx.fillStyle = '#162126'; ctx.beginPath(); ctx.ellipse(0, -6, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#22333b'; ctx.beginPath(); ctx.ellipse(-7, -7, 11, 5, 0.25, 0, Math.PI * 2); ctx.ellipse(7, -7, 11, 5, -0.25, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#1e2d34'; ctx.fillRect(-10, -29, 20, 22);
-  ctx.fillStyle = '#d4af57'; ctx.fillRect(-9, -23, 18, 1.5);
-  ctx.fillStyle = '#a82c2c'; ctx.fillRect(-10, -11, 20, 4);
+  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1e2d34'; ctx.fillRect(-10, -29, 20, 22);
+  ctx.fillStyle = '#fcc419'; ctx.fillRect(-9, -23, 18, 1.5);
   ctx.strokeStyle = '#2d434d'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-9, -26); ctx.lineTo(-14, -15); ctx.lineTo(-9, -9); ctx.moveTo(9, -26); ctx.lineTo(14, -15); ctx.lineTo(9, -9); ctx.stroke();
-  ctx.fillStyle = '#decbb6'; ctx.beginPath(); ctx.arc(-9, -9, 3, 0, Math.PI * 2); ctx.arc(9, -9, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#2b1d14'; ctx.fillRect(-24, -12, 12, 3);
-  ctx.fillStyle = p.swordLevel === 0 ? '#a86442' : (p.swordLevel === 1 ? '#e2eef2' : '#94f2ff'); ctx.fillRect(-12, -12, 38, 3);
   ctx.fillStyle = '#decbb6'; ctx.fillRect(-5, -39, 10, 10);
   ctx.fillStyle = '#8c683e'; ctx.beginPath(); ctx.moveTo(-25, -36); ctx.lineTo(0, -50); ctx.lineTo(25, -36); ctx.closePath(); ctx.fill();
   ctx.restore();
@@ -159,8 +170,3 @@ function _drawDynamicScarf(ctx, p, bob, isDashing, isWallSliding) {
   const wave1 = Math.sin(p.animTime * (4 + speedRatio * 12)) * (1.5 + speedRatio * 6);
   const wave2 = Math.cos(p.animTime * (4 + speedRatio * 12) - 1.1) * (2 + speedRatio * 7);
 
-  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#d63636'; ctx.lineWidth = 4.5;
-  ctx.beginPath(); ctx.moveTo(neckX, neckY);
-  ctx.bezierCurveTo(neckX + reachX * 0.45, neckY + (reachY - neckY) * 0.35 - wave1, neckX + reachX * 0.8, reachY + wave2, neckX + reachX, reachY + wave1);
-  ctx.stroke(); ctx.restore();
-}
