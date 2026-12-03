@@ -12,7 +12,7 @@ export class Player {
 
     this.abilities = { dash: false };
     this.dashTimer = 0; this.dashCooldown = 0;
-    this.afterimages = []; this.sparks = [];
+    this.afterimages = []; this.sparks = []; this.smoke = [];
 
     this.attackTimer = 0; this.attackDuration = 0.24; this.attackDir = 'forward';
     this.shakeTimer = 0; this.animTime = 0;
@@ -26,13 +26,14 @@ export class Player {
     if (this.shakeTimer > 0) this.shakeTimer -= dt;
     if (this.bannerTimer > 0) this.bannerTimer -= dt;
 
-    this.afterimages.forEach((a) => (a.alpha -= dt * 3.5));
+    this.afterimages.forEach((a) => (a.alpha -= dt * 4.2));
     this.afterimages = this.afterimages.filter((a) => a.alpha > 0);
 
-    this.sparks.forEach((sp) => {
-      sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt * 3.2;
-    });
+    this.sparks.forEach((sp) => { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt * 3.2; });
     this.sparks = this.sparks.filter((sp) => sp.life > 0);
+
+    this.smoke.forEach((sm) => { sm.x += sm.vx * dt; sm.y += sm.vy * dt; sm.r += dt * 18; sm.life -= dt * 2.6; });
+    this.smoke = this.smoke.filter((sm) => sm.life > 0);
 
     if (this.y > 1150) {
       this.x = this.spawnX; this.y = this.spawnY; this.vx = 0; this.vy = 0;
@@ -58,13 +59,16 @@ export class Player {
       }
     });
 
+    // Trigger Shadow Step Dash
     if (this.abilities.dash && input.justPressed.dash && this.dashCooldown <= 0 && this.dashTimer <= 0) {
-      this.dashTimer = 0.16; this.dashCooldown = 0.65; this.vy = 0;
+      this.dashTimer = 0.18; this.dashCooldown = 0.65; this.vy = 0;
+      this._spawnDashSmoke(10);
     }
 
     if (this.dashTimer > 0) {
-      this.dashTimer -= dt; this.vx = this.facing * 820; this.vy = 0;
-      this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.55 });
+      this.dashTimer -= dt; this.vx = this.facing * 880; this.vy = 0;
+      this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.75 });
+      if (this.dashTimer <= 0) this._spawnDashSmoke(6);
     } else {
       const speed = 325;
       if (input.keys.left) { this.vx = -speed; this.facing = -1; }
@@ -77,8 +81,7 @@ export class Player {
     }
 
     if (input.justPressed.attack && this.attackTimer <= 0) {
-      this.attackTimer = this.attackDuration;
-      this.shakeTimer = 0.08;
+      this.attackTimer = this.attackDuration; this.shakeTimer = 0.08;
       if (input.keys.up) this.attackDir = 'up';
       else if (input.keys.down && !this.onGround) this.attackDir = 'down';
       else this.attackDir = 'forward';
@@ -97,6 +100,19 @@ export class Player {
     return nearStatue;
   }
 
+  _spawnDashSmoke(count) {
+    for (let i = 0; i < count; i++) {
+      this.smoke.push({
+        x: this.x + this.w / 2 + (Math.random() - 0.5) * 16,
+        y: this.y + this.h - 10 - Math.random() * 34,
+        vx: -this.facing * (40 + Math.random() * 110) + (Math.random() - 0.5) * 50,
+        vy: (Math.random() - 0.5) * 60,
+        r: 6 + Math.random() * 6,
+        life: 1
+      });
+    }
+  }
+
   _spawnSlashSparks() {
     for (let i = 0; i < 8; i++) {
       const ang = (Math.random() - 0.5) * 1.4 + (this.facing === 1 ? 0 : Math.PI);
@@ -106,16 +122,25 @@ export class Player {
   }
 
   draw(ctx, cameraX, cameraY) {
+    // Shadow Smoke Puffs
+    this.smoke.forEach((sm) => {
+      ctx.fillStyle = `rgba(30, 55, 65, ${sm.life * 0.65})`;
+      ctx.beginPath(); ctx.arc(sm.x - cameraX, sm.y - cameraY, sm.r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Detailed Samurai Shadow Clones (Afterimages)
     this.afterimages.forEach((img) => {
       ctx.save();
       ctx.translate(img.x - cameraX + this.w / 2, img.y - cameraY + this.h);
       ctx.scale(img.facing, 1);
-      ctx.fillStyle = `rgba(90, 200, 220, ${img.alpha * 0.5})`;
-      ctx.beginPath(); ctx.ellipse(0, -30, 14, 26, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(70, 215, 240, ${img.alpha * 0.45})`;
+      ctx.beginPath();
+      ctx.moveTo(-22, -46); ctx.lineTo(4, -56); ctx.lineTo(24, -44); // Hat silhouette
+      ctx.lineTo(12, -38); ctx.lineTo(18, -16); ctx.lineTo(-10, -14); // Torso & trailing cape
+      ctx.closePath(); ctx.fill();
       ctx.restore();
     });
 
-    // Slash Sparks
     this.sparks.forEach((sp) => {
       ctx.fillStyle = this.swordLevel === 0 ? `rgba(235, 150, 90, ${sp.life})` : `rgba(170, 245, 255, ${sp.life})`;
       ctx.fillRect(sp.x - cameraX, sp.y - cameraY, 3.5, 3.5);
@@ -124,18 +149,31 @@ export class Player {
     const cx = this.x - cameraX + this.w / 2;
     const cy = this.y - cameraY + this.h;
     const isRunning = this.onGround && Math.abs(this.vx) > 10;
+    const isDashing = this.dashTimer > 0;
     const runCycle = this.animTime * 15;
-    const bob = this.isMeditating ? 0 : (isRunning ? Math.abs(Math.sin(runCycle)) * -4 : 0);
+    const bob = this.isMeditating || isDashing ? 0 : (isRunning ? Math.abs(Math.sin(runCycle)) * -4 : 0);
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(this.facing, 1);
 
-    // Flowing Red Scarf
-    ctx.strokeStyle = '#c93434'; ctx.lineWidth = 4.5;
+    // Shadow Dash Speed Streaks & Cyan Aura
+    if (isDashing) {
+      ctx.strokeStyle = 'rgba(130, 245, 255, 0.85)';
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 4; i++) {
+        const ly = -14 - i * 11;
+        ctx.beginPath(); ctx.moveTo(-15 - i * 8, ly); ctx.lineTo(-65 - i * 12, ly); ctx.stroke();
+      }
+    }
+
+    // Flowing Red Scarf (stretched horizontally during dash!)
+    ctx.strokeStyle = isDashing ? '#6beeff' : '#c93434';
+    ctx.lineWidth = 4.5;
     ctx.beginPath(); ctx.moveTo(-4, -43 + bob);
-    const wave = Math.sin(this.animTime * 11) * 6;
-    ctx.quadraticCurveTo(-22, -46 + wave, -36, -36 - wave); ctx.stroke();
+    const wave = isDashing ? Math.sin(this.animTime * 40) * 2 : Math.sin(this.animTime * 11) * 6;
+    ctx.quadraticCurveTo(isDashing ? -32 : -22, -45 + wave, isDashing ? -58 : -36, isDashing ? -42 - wave : -36 - wave);
+    ctx.stroke();
 
     if (this.isMeditating) {
       ctx.fillStyle = '#1c2a30'; ctx.fillRect(-15, -24, 30, 24);
@@ -156,7 +194,10 @@ export class Player {
       ctx.restore();
     };
 
-    if (!this.onGround) {
+    if (isDashing) {
+      drawLeg(0.95, 0.35, '#11181c'); // Trailing leg stretched back
+      drawLeg(-0.75, 1.25, '#1d2b30'); // Front knee tucked aerodynamically
+    } else if (!this.onGround) {
       const rise = this.vy < 0;
       drawLeg(rise ? 0.55 : 0.25, rise ? 0.65 : 0.4, '#11181c');
       drawLeg(rise ? -0.85 : -0.45, rise ? 1.15 : 0.7, '#1d2b30');
@@ -170,62 +211,29 @@ export class Player {
 
     // Layered Samurai Armor, Chin Strap & Kasa Straw Hat
     ctx.save();
-    ctx.translate(0, -24 + bob);
-    ctx.rotate(this.dashTimer > 0 ? 0.45 : (isRunning ? 0.18 : 0.05));
+    ctx.translate(isDashing ? 4 : 0, -24 + bob);
+    ctx.rotate(isDashing ? 0.62 : (isRunning ? 0.18 : 0.05));
     ctx.fillStyle = '#141e22'; ctx.fillRect(3, -18, 6, 14);
     ctx.fillStyle = '#22333b'; ctx.fillRect(-9, -22, 18, 22);
-    ctx.fillStyle = '#334a54'; ctx.fillRect(-7, -20, 14, 4); // Chest plate
-    ctx.fillStyle = '#a82c2c'; ctx.fillRect(-9, -5, 18, 4); // Red Obi belt
+    ctx.fillStyle = '#334a54'; ctx.fillRect(-7, -20, 14, 4);
+    ctx.fillStyle = '#a82c2c'; ctx.fillRect(-9, -5, 18, 4);
     ctx.fillStyle = '#decbb6'; ctx.fillRect(-5, -32, 10, 10);
-    ctx.fillStyle = '#9e2b2b'; ctx.fillRect(-2, -25, 2, 4); // Hat chin cord
-    ctx.fillStyle = '#8ef0ff'; ctx.fillRect(1, -29, 3.5, 2); // Sharp samurai eye
+    ctx.fillStyle = '#9e2b2b'; ctx.fillRect(-2, -25, 2, 4);
+    ctx.fillStyle = '#8ef0ff'; ctx.fillRect(1, -29, 4, 2.5);
 
     ctx.fillStyle = '#85633b';
     ctx.beginPath(); ctx.moveTo(-24, -30); ctx.lineTo(0, -43); ctx.lineTo(24, -30); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#4a351d'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.restore();
 
-    // Shoulder Pauldron (Sode), Arm & Amegatana
+    // Shoulder Pauldron (Sode), Arm & Amegatana (swept back cleanly during Shadow Dash!)
     const attacking = this.attackTimer > 0;
     const prog = attacking ? 1 - (this.attackTimer / this.attackDuration) : 0;
-    let armA = isRunning ? -Math.sin(runCycle) * 0.4 - 0.3 : -0.35;
-    let swA = -0.55;
+    let armA = isDashing ? 0.85 : (isRunning ? -Math.sin(runCycle) * 0.4 - 0.3 : -0.35);
+    let swA = isDashing ? 0.95 : -0.55;
     if (attacking) {
       if (this.attackDir === 'up') { armA = -2.2 + prog * 1.4; swA = -1.6 + prog * 1.2; }
       else if (this.attackDir === 'down') { armA = 0.8 + prog * 1.1; swA = 1.4 + prog * 0.9; }
       else { armA = -1.3 + prog * 2.3; swA = -1.1 + prog * 2.5; }
     }
 
-    ctx.save();
-    ctx.translate(-1, -42 + bob);
-    ctx.rotate(armA);
-    ctx.fillStyle = '#334a54'; ctx.fillRect(-5, -3, 10, 8); // Shoulder guard
-    ctx.fillStyle = '#1b282e'; ctx.fillRect(-3, 5, 6, 11);
-    ctx.fillStyle = '#decbb6'; ctx.fillRect(-3, 15, 6, 5);
-    ctx.translate(0, 17); ctx.rotate(swA);
-    ctx.fillStyle = '#2b1d14'; ctx.fillRect(-10, -2, 12, 4);
-    ctx.fillStyle = '#d4af57'; ctx.fillRect(1, -5, 3, 10);
-    ctx.fillStyle = this.swordLevel === 0 ? '#96583b' : (this.swordLevel === 1 ? '#e2eef2' : '#94f2ff');
-    ctx.fillRect(4, -2, 42, 4);
-    ctx.restore();
-
-    // Epic Multi-Layered Crescent Slash Wave
-    if (attacking) {
-      const fade = 1 - prog * 0.6;
-      const outerCol = this.swordLevel === 0 ? `rgba(215, 130, 80, ${0.85 * fade})` : `rgba(140, 240, 255, ${0.9 * fade})`;
-      const coreCol = `rgba(255, 250, 235, ${0.95 * fade})`;
-
-      const drawArc = (r, w, col) => {
-        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
-        if (this.attackDir === 'up') ctx.arc(0, -45, r, Math.PI * 1.1, Math.PI * 1.9);
-        else if (this.attackDir === 'down') ctx.arc(0, -10, r, Math.PI * 0.1, Math.PI * 0.9);
-        else ctx.arc(10, -32, r, -0.95, 0.95);
-        ctx.stroke();
-      };
-      drawArc(56, 12, outerCol);
-      drawArc(52, 4, coreCol);
-    }
-
-    ctx.restore();
-  }
-}
