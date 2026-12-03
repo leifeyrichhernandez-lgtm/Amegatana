@@ -36,14 +36,12 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   _drawDynamicScarf(ctx, p, bob, isDashing, isWallSliding);
 
-  // Realistic Levitating Lotus Meditation Pose!
   if (p.isMeditating) {
     _drawLevitatingMeditation(ctx, p, floatY);
     ctx.restore();
     return;
   }
 
-  // Articulated Hakama Legs
   const drawLeg = (thighA, kneeA, col) => {
     ctx.save(); ctx.translate(0, -24); ctx.rotate(thighA);
     ctx.fillStyle = col;
@@ -54,11 +52,9 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     ctx.restore();
   };
 
-  if (isWallSliding) {
-    drawLeg(-0.95, 1.15, '#11181c'); drawLeg(-0.35, 0.55, '#1d2b30');
-  } else if (isDashing) {
-    drawLeg(0.95, 0.35, '#11181c'); drawLeg(-0.85, 1.25, '#1d2b30');
-  } else if (!p.onGround) {
+  if (isWallSliding) { drawLeg(-0.95, 1.15, '#11181c'); drawLeg(-0.35, 0.55, '#1d2b30'); }
+  else if (isDashing) { drawLeg(0.95, 0.35, '#11181c'); drawLeg(-0.85, 1.25, '#1d2b30'); }
+  else if (!p.onGround) {
     const rise = p.vy < 0;
     drawLeg(rise ? 0.55 : 0.25, rise ? 0.65 : 0.4, '#11181c');
     drawLeg(rise ? -0.85 : -0.45, rise ? 1.15 : 0.7, '#1d2b30');
@@ -69,28 +65,19 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     const s = Math.sin(runCycle);
     drawLeg(-s * 0.65, Math.max(0, s * 0.8), '#11181c');
     drawLeg(s * 0.65, Math.max(0, -s * 0.8), '#1d2b30');
-  } else {
-    drawLeg(0.22, -0.15, '#11181c'); drawLeg(-0.25, 0.2, '#1d2b30');
-  }
+  } else { drawLeg(0.22, -0.15, '#11181c'); drawLeg(-0.25, 0.2, '#1d2b30'); }
 
-  // Detailed Layered Yoroi Armor, Gold Trim, Chin Strap & Straw Kasa Hat
-  ctx.save();
-  ctx.translate(0, -24 + bob);
-  const torsoRot = isWallSliding ? -0.18 : (isDashing ? 0.55 : (attacking ? (p.comboStep === 2 ? 0.35 : -0.15 + swing * 0.42) : (isRunning ? 0.18 : 0.05)));
-  ctx.rotate(torsoRot);
+  ctx.save(); ctx.translate(0, -24 + bob);
+  ctx.rotate(isWallSliding ? -0.18 : (isDashing ? 0.55 : (attacking ? (p.comboStep === 2 ? 0.35 : -0.15 + swing * 0.42) : (isRunning ? 0.18 : 0.05))));
   ctx.fillStyle = '#1e2d34'; ctx.fillRect(-10, -23, 20, 23);
   ctx.fillStyle = '#2d434d'; ctx.fillRect(-9, -21, 18, 5);
-  ctx.fillStyle = '#d4af57'; ctx.fillRect(-9, -16, 18, 1.5); // Gold armor trim
-  ctx.fillStyle = '#a82c2c'; ctx.fillRect(-10, -5, 20, 4.5); // Red Obi belt
+  ctx.fillStyle = '#d4af57'; ctx.fillRect(-9, -16, 18, 1.5);
+  ctx.fillStyle = '#a82c2c'; ctx.fillRect(-10, -5, 20, 4.5);
   ctx.fillStyle = '#decbb6'; ctx.fillRect(-5, -33, 11, 10);
-  ctx.fillStyle = '#9e2b2b'; ctx.fillRect(-2, -26, 2, 4); // Chin cord
+  ctx.fillStyle = '#9e2b2b'; ctx.fillRect(-2, -26, 2, 4);
   ctx.fillStyle = isDashing ? '#ffffff' : '#8ef0ff'; ctx.fillRect(1, -30, 4.5, 2.2);
-
-  // Detailed Kasa Straw Hat with Crown & Brim
-  ctx.fillStyle = '#8c683e';
-  ctx.beginPath(); ctx.moveTo(-26, -30); ctx.lineTo(0, -45); ctx.lineTo(26, -30); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#6b4e2d';
-  ctx.beginPath(); ctx.moveTo(-12, -37); ctx.lineTo(0, -45); ctx.lineTo(12, -37); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#8c683e'; ctx.beginPath(); ctx.moveTo(-26, -30); ctx.lineTo(0, -45); ctx.lineTo(26, -30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#6b4e2d'; ctx.beginPath(); ctx.moveTo(-12, -37); ctx.lineTo(0, -45); ctx.lineTo(12, -37); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#3d2b16'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.restore();
 
@@ -101,14 +88,11 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     ctx.save(); ctx.translate(-6, -28); ctx.rotate(-2.2);
     ctx.fillStyle = '#2b1d14'; ctx.fillRect(-10, -2, 12, 4);
     ctx.fillStyle = p.swordLevel === 0 ? '#a86442' : (p.swordLevel === 1 ? '#e2eef2' : '#94f2ff');
-    ctx.fillRect(2, -2, 42, 4);
-    ctx.restore(); ctx.restore(); return;
+    ctx.fillRect(2, -2, 42, 4); ctx.restore(); ctx.restore(); return;
   }
 
   let bladeAngle = isDashing ? 2.6 : (isRunning ? -2.3 + Math.sin(runCycle) * 0.25 : -0.75);
-  let handX = isDashing ? -6 : (isRunning ? 4 : 7);
-  let handY = isDashing ? -28 : -31 + bob;
-
+  let handX = isDashing ? -6 : (isRunning ? 4 : 7), handY = isDashing ? -28 : -31 + bob;
   if (attacking) {
     if (p.attackDir === 'up') { bladeAngle = -0.3 - swing * 2.3; handX = 6 - swing * 4; handY = -36 - swing * 12; }
     else if (p.attackDir === 'down') { bladeAngle = 0.2 + swing * 2.3; handX = 6 - swing * 4; handY = -24 + swing * 10; }
@@ -119,11 +103,9 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   ctx.strokeStyle = '#24353d'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-2, -40 + bob); ctx.lineTo(handX - 3, handY); ctx.stroke();
-  ctx.strokeStyle = '#334a54';
-  ctx.beginPath(); ctx.moveTo(2, -40 + bob); ctx.lineTo(handX + 2, handY); ctx.stroke();
+  ctx.strokeStyle = '#334a54'; ctx.beginPath(); ctx.moveTo(2, -40 + bob); ctx.lineTo(handX + 2, handY); ctx.stroke();
 
-  ctx.save();
-  ctx.translate(handX, handY); ctx.rotate(bladeAngle);
+  ctx.save(); ctx.translate(handX, handY); ctx.rotate(bladeAngle);
   ctx.fillStyle = '#decbb6'; ctx.fillRect(-7, -3, 9, 6);
   ctx.fillStyle = '#2b1d14'; ctx.fillRect(-13, -2, 14, 4);
   ctx.fillStyle = '#d4af57'; ctx.fillRect(1, -5, 3, 10);
@@ -143,59 +125,42 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     else { ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31); }
     ctx.closePath(); ctx.fill(); ctx.restore();
   }
-
   ctx.restore();
 }
 
 function _drawLevitatingMeditation(ctx, p, floatY) {
-  // Golden Spirit Aura & Ground Shadow
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-  ctx.beginPath(); ctx.ellipse(0, 0, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
-
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
   const aura = ctx.createRadialGradient(0, -24 + floatY, 4, 0, -24 + floatY, 44);
-  aura.addColorStop(0, 'rgba(255, 215, 110, 0.35)');
-  aura.addColorStop(1, 'rgba(255, 215, 110, 0)');
+  aura.addColorStop(0, 'rgba(255, 215, 110, 0.35)'); aura.addColorStop(1, 'rgba(255, 215, 110, 0)');
   ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, -24 + floatY, 44, 0, Math.PI * 2); ctx.fill();
 
-  ctx.save();
-  ctx.translate(0, floatY);
-
-  // Crossed Lotus Legs & Sandals
-  ctx.fillStyle = '#162126';
-  ctx.beginPath(); ctx.ellipse(0, -6, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#22333b';
-  ctx.beginPath(); ctx.ellipse(-7, -7, 11, 5, 0.25, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(7, -7, 11, 5, -0.25, 0, Math.PI * 2); ctx.fill();
-
-  // Upright Armor Torso & Red Obi
+  ctx.save(); ctx.translate(0, floatY);
+  ctx.fillStyle = '#162126'; ctx.beginPath(); ctx.ellipse(0, -6, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#22333b'; ctx.beginPath(); ctx.ellipse(-7, -7, 11, 5, 0.25, 0, Math.PI * 2); ctx.ellipse(7, -7, 11, 5, -0.25, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#1e2d34'; ctx.fillRect(-10, -29, 20, 22);
   ctx.fillStyle = '#d4af57'; ctx.fillRect(-9, -23, 18, 1.5);
   ctx.fillStyle = '#a82c2c'; ctx.fillRect(-10, -11, 20, 4);
-
-  // Arms resting on knees in Meditation Mudra
   ctx.strokeStyle = '#2d434d'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-9, -26); ctx.lineTo(-14, -15); ctx.lineTo(-9, -9); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(9, -26); ctx.lineTo(14, -15); ctx.lineTo(9, -9); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-9, -26); ctx.lineTo(-14, -15); ctx.lineTo(-9, -9); ctx.moveTo(9, -26); ctx.lineTo(14, -15); ctx.lineTo(9, -9); ctx.stroke();
   ctx.fillStyle = '#decbb6'; ctx.beginPath(); ctx.arc(-9, -9, 3, 0, Math.PI * 2); ctx.arc(9, -9, 3, 0, Math.PI * 2); ctx.fill();
-
-  // Amegatana resting across lap
   ctx.fillStyle = '#2b1d14'; ctx.fillRect(-24, -12, 12, 3);
-  ctx.fillStyle = p.swordLevel === 0 ? '#a86442' : (p.swordLevel === 1 ? '#e2eef2' : '#94f2ff');
-  ctx.fillRect(-12, -12, 38, 3);
-
-  // Serene Head & Kasa Hat
+  ctx.fillStyle = p.swordLevel === 0 ? '#a86442' : (p.swordLevel === 1 ? '#e2eef2' : '#94f2ff'); ctx.fillRect(-12, -12, 38, 3);
   ctx.fillStyle = '#decbb6'; ctx.fillRect(-5, -39, 10, 10);
-  ctx.fillStyle = '#8c683e';
-  ctx.beginPath(); ctx.moveTo(-25, -36); ctx.lineTo(0, -50); ctx.lineTo(25, -36); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#8c683e'; ctx.beginPath(); ctx.moveTo(-25, -36); ctx.lineTo(0, -50); ctx.lineTo(25, -36); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
 
 function _drawDynamicScarf(ctx, p, bob, isDashing, isWallSliding) {
   const speedRatio = isWallSliding ? 0.15 : Math.min(1, Math.abs(p.vx) / 325);
   const fallLift = p.onGround || p.isMeditating ? 0 : Math.max(-14, Math.min(20, p.vy * 0.03));
-  const neckX = -5;
-  const neckY = (p.isMeditating ? -28 : -44) + bob;
-
+  const neckX = -5, neckY = (p.isMeditating ? -28 : -44) + bob;
   const reachX = isDashing ? -58 : (-8 - speedRatio * 34);
   const reachY = isDashing ? neckY + 2 : (neckY + 26 - speedRatio * 24 - fallLift);
   const wave1 = Math.sin(p.animTime * (4 + speedRatio * 12)) * (1.5 + speedRatio * 6);
+  const wave2 = Math.cos(p.animTime * (4 + speedRatio * 12) - 1.1) * (2 + speedRatio * 7);
+
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#d63636'; ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(neckX, neckY);
+  ctx.bezierCurveTo(neckX + reachX * 0.45, neckY + (reachY - neckY) * 0.35 - wave1, neckX + reachX * 0.8, reachY + wave2, neckX + reachX, reachY + wave1);
+  ctx.stroke(); ctx.restore();
+}
