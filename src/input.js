@@ -1,16 +1,12 @@
 export class InputHandler {
-  constructor() {
+  constructor(canvas) {
     this.keys = {
-      left: false,
-      right: false,
-      up: false,
-      down: false,
-      jump: false,
-      attack: false,
-      interact: false
+      left: false, right: false, up: false, down: false,
+      jump: false, attack: false, dash: false, interact: false
     };
-    this.justPressed = { jump: false, attack: false, interact: false };
+    this.justPressed = { jump: false, attack: false, dash: false, interact: false };
     this._bindKeyboard();
+    this._bindMouse(canvas);
     this._bindTouch();
   }
 
@@ -29,6 +25,7 @@ export class InputHandler {
       KeyS: 'down', ArrowDown: 'down',
       Space: 'jump',
       KeyJ: 'attack',
+      KeyK: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
       KeyE: 'interact'
     };
 
@@ -43,20 +40,30 @@ export class InputHandler {
     });
   }
 
+  _bindMouse(canvas) {
+    canvas.addEventListener('mousedown', (e) => {
+      if (e.button === 0) this._setKey('attack', true);
+      if (e.button === 2) this._setKey('dash', true);
+    });
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 0) this._setKey('attack', false);
+      if (e.button === 2) this._setKey('dash', false);
+    });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
   _bindTouch() {
     const buttons = [
-      ['btn-left', 'left'],
-      ['btn-right', 'right'],
-      ['btn-jump', 'jump'],
-      ['btn-attack', 'attack'],
-      ['btn-interact', 'interact']
+      ['btn-left', 'left'], ['btn-right', 'right'],
+      ['btn-jump', 'jump'], ['btn-attack', 'attack'],
+      ['btn-dash', 'dash'], ['btn-interact', 'interact']
     ];
 
     buttons.forEach(([id, action]) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const start = (e) => { e.preventDefault(); el.classList.add('active'); this._setKey(action, true); };
-      const end = (e) => { e.preventDefault(); el.classList.remove('active'); this._setKey(action, false); };
+      const start = (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add('active'); this._setKey(action, true); };
+      const end = (e) => { e.preventDefault(); e.stopPropagation(); el.classList.remove('active'); this._setKey(action, false); };
       el.addEventListener('touchstart', start, { passive: false });
       el.addEventListener('touchend', end);
       el.addEventListener('mousedown', start);
@@ -67,6 +74,7 @@ export class InputHandler {
   clearFrame() {
     this.justPressed.jump = false;
     this.justPressed.attack = false;
+    this.justPressed.dash = false;
     this.justPressed.interact = false;
   }
 }
