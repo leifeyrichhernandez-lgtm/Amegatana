@@ -4,6 +4,7 @@ export class EnemyManager {
   constructor() {
     this.shurikens = [];
     this.smokePuffs = [];
+    this.fragments = [];
     this.spawnAll();
   }
 
@@ -30,12 +31,11 @@ export class EnemyManager {
       { x: 10280, y: 196, type: 'shuriken', minX: 10220, maxX: 10390 },
       { x: 11400, y: 386, type: 'runner', minX: 11200, maxX: 11650 },
       { x: 11950, y: 386, type: 'smoke', minX: 11750, maxX: 12250 },
-      // New Zone 8 & 9 Ninjas
       { x: 13850, y: 226, type: 'shuriken', minX: 13800, maxX: 13960 },
       { x: 14650, y: 426, type: 'smoke', minX: 14450, maxX: 14950 },
       { x: 15250, y: 426, type: 'runner', minX: 15050, maxX: 15500 },
       { x: 15750, y: 266, type: 'shuriken', minX: 15700, maxX: 15880 },
-      { x: 16150, y: 426, type: 'smoke', minX: 15950, maxX: 16400 }
+      { x: 16050, y: 426, type: 'smoke', minX: 15850, maxX: 16220 }
     ];
     this.enemies = data.map((d) => ({
       ...d, w: 26, h: 54, vx: 0, vy: 0, hp: d.type === 'smoke' ? 3 : 2, facing: -1,
@@ -43,10 +43,39 @@ export class EnemyManager {
     }));
   }
 
+  spawnFragments(x, y, count) {
+    for (let i = 0; i < count; i++) {
+      this.fragments.push({
+        x, y, vx: (Math.random() - 0.5) * 240, vy: -180 - Math.random() * 180, anim: Math.random() * 5
+      });
+    }
+  }
+
   update(dt, player, platforms) {
     const slashBox = player.getSlashBox();
     this.smokePuffs.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 24; p.life -= dt * 2.5; });
     this.smokePuffs = this.smokePuffs.filter((p) => p.life > 0);
+
+    // Update & Magnet-collect Sword Fragments
+    this.fragments.forEach((f) => {
+      f.anim += dt;
+      f.vy += 900 * dt;
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      for (const p of platforms) {
+        if (f.vy >= 0 && f.x > p.x && f.x < p.x + p.w && f.y >= p.y && f.y - f.vy * dt <= p.y + 14) {
+          f.y = p.y; f.vy = 0; f.vx *= 0.6;
+        }
+      }
+      const dx = (player.x + 14) - f.x;
+      const dy = (player.y + 28) - f.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 110) { f.x += (dx / dist) * 340 * dt; f.y += (dy / dist) * 340 * dt; }
+      if (dist < 28) {
+        f.collected = true;
+        player.addFragments(1);
+      }
+    });
+    this.fragments = this.fragments.filter((f) => !f.collected);
 
     this.enemies.forEach((e) => {
       if (e.hp <= 0) return;
@@ -59,14 +88,11 @@ export class EnemyManager {
       if (e.slashTimer > 0) e.slashTimer -= dt;
       if (e.tpCooldown > 0) e.tpCooldown -= dt;
 
-      // Smoke Ninja Teleport Ambush!
       if (e.vanishTimer > 0) {
         e.vanishTimer -= dt;
         if (e.vanishTimer <= 0) {
-          e.x = player.x - player.facing * 75;
-          e.y = player.y - 4;
-          e.facing = player.facing;
-          e.slashTimer = 0.28;
+          e.x = player.x - player.facing * 75; e.y = player.y - 4;
+          e.facing = player.facing; e.slashTimer = 0.28;
           this._spawnSmoke(e.x + 13, e.y + 27, 12);
         }
         return;
@@ -80,9 +106,7 @@ export class EnemyManager {
       } else if (e.type === 'smoke') {
         if (dist < 320 && dy < 110 && e.tpCooldown <= 0 && player.onGround) {
           this._spawnSmoke(e.x + 13, e.y + 27, 12);
-          e.vanishTimer = 0.45;
-          e.tpCooldown = 3.6;
-          return;
+          e.vanishTimer = 0.45; e.tpCooldown = 3.6; return;
         }
         e.facing = dx > 0 ? 1 : -1;
         e.vx = dist < 260 && dist > 40 ? e.facing * 250 : 0;
@@ -116,10 +140,13 @@ export class EnemyManager {
 
       if (slashBox && !player.hitSet.has(e) && this._overlap(slashBox, e)) {
         player.hitSet.add(e);
-        e.hp -= player.swordLevel === 0 ? 1 : 2;
+        e.hp -= player.swordLevel + 1; // Rusty=1, Polished=2, Awakened=3 damage!
         e.hurtTimer = 0.25; e.vx = player.facing * 250; player.shakeTimer = 0.08;
         if (player.attackDir === 'down') player.vy = -570;
-        if (e.hp <= 0) this._spawnSmoke(e.x + e.w / 2, e.y + e.h / 2, 12);
+        if (e.hp <= 0) {
+          this._spawnSmoke(e.x + e.w / 2, e.y + e.h / 2, 12);
+          this.spawnFragments(e.x + 13, e.y + 25, e.type === 'smoke' ? 12 : 8);
+        }
       }
 
       if (e.hp > 0 && this._overlap(player, e)) player.takeDamage(1, e.x < player.x ? 1 : -1);
@@ -135,9 +162,7 @@ export class EnemyManager {
   }
 
   _spawnSmoke(x, y, count) {
-    for (let i = 0; i < count; i++) {
-      this.smokePuffs.push({ x, y, vx: (Math.random() - 0.5) * 150, vy: (Math.random() - 0.5) * 150, r: 8, life: 1 });
-    }
+    for (let i = 0; i < count; i++) this.smokePuffs.push({ x, y, vx: (Math.random() - 0.5) * 150, vy: (Math.random() - 0.5) * 150, r: 8, life: 1 });
   }
 
   _overlap(a, b) {
@@ -146,10 +171,23 @@ export class EnemyManager {
 
   draw(ctx, cameraX, cameraY) {
     this.enemies.forEach((e) => { if (e.hp > 0) drawNinja(ctx, e, cameraX, cameraY); });
+
+    // Glowing Sword Fragments
+    this.fragments.forEach((f) => {
+      const hover = Math.sin(f.anim * 6) * 2.5;
+      ctx.save();
+      ctx.translate(f.x - cameraX, f.y - 6 + hover - cameraY);
+      ctx.fillStyle = '#74c0fc';
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(4, 0); ctx.lineTo(0, 6); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e7f5ff'; ctx.fillRect(-1, -2, 2, 4);
+      ctx.restore();
+    });
+
     this.smokePuffs.forEach((p) => {
       ctx.fillStyle = `rgba(30, 42, 52, ${p.life * 0.85})`;
       ctx.beginPath(); ctx.arc(p.x - cameraX, p.y - cameraY, p.r, 0, Math.PI * 2); ctx.fill();
     });
+
     this.shurikens.forEach((s) => {
       ctx.save(); ctx.translate(s.x - cameraX, s.y - cameraY); ctx.rotate(s.rot);
       ctx.fillStyle = '#dce8f0'; ctx.fillRect(-8, -2, 16, 4); ctx.fillRect(-2, -8, 4, 16);
