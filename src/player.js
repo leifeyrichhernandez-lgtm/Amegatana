@@ -1,4 +1,4 @@
-import { drawSamurai } from './playerArt.js?v=4';
+import { drawSamurai } from './playerArt.js?v=5';
 import { sfx } from './audio.js';
 
 export class Player {
