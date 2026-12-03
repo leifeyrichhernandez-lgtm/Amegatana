@@ -1,74 +1,123 @@
+import { drawSamurai } from './playerRender.js';
+
 export class Player {
   constructor(x, y) {
+    this.spawnX = x;
+    this.spawnY = y;
     this.x = x;
     this.y = y;
     this.w = 28;
-    this.h = 54;
+    this.h = 58;
     this.vx = 0;
     this.vy = 0;
     this.facing = 1;
     this.onGround = false;
 
     this.maxHp = 5;
-    this.hp = 4; // Starts slightly wounded so you can test Buddha healing!
+    this.hp = 4;
     this.swordLevel = 0;
     this.swordNames = ['Rusty Amegatana', 'Polished Amegatana', 'Awakened Amegatana'];
 
+    // Abilities (unlocked via scrolls!)
+    this.abilities = { dash: false };
+    this.dashTimer = 0;
+    this.dashCooldown = 0;
+    this.afterimages = [];
+
     this.attackTimer = 0;
+    this.attackDuration = 0.24;
     this.attackDir = 'forward';
     this.animTime = 0;
     this.isMeditating = false;
+    this.bannerText = '';
+    this.bannerTimer = 0;
   }
 
-  update(dt, input, platforms, statues) {
+  update(dt, input, world) {
     this.animTime += dt;
     if (this.attackTimer > 0) this.attackTimer -= dt;
+    if (this.dashCooldown > 0) this.dashCooldown -= dt;
+    if (this.bannerTimer > 0) this.bannerTimer -= dt;
 
-    // Check near Buddha statue
-    const nearStatue = statues.find((s) => Math.abs((this.x + this.w / 2) - s.x) < 55 && this.onGround);
-    if (nearStatue && input.keys.interact) {
+    // Fade afterimages
+    this.afterimages.forEach((a) => (a.alpha -= dt * 3.5));
+    this.afterimages = this.afterimages.filter((a) => a.alpha > 0);
+
+    // Respawn if fallen into abyss
+    if (this.y > 1150) {
+      this.x = this.spawnX;
+      this.y = this.spawnY;
+      this.vx = 0;
+      this.vy = 0;
+      this.hp = Math.max(1, this.hp - 1);
+    }
+
+    // Buddha Meditation
+    const nearStatue = world.statues.find((s) => Math.abs((this.x + this.w / 2) - s.x) < 55 && this.onGround);
+    if (nearStatue && input.keys.interact && this.dashTimer <= 0) {
       this.isMeditating = true;
       this.vx = 0;
+      this.spawnX = nearStatue.x - this.w / 2;
+      this.spawnY = nearStatue.y - this.h;
       nearStatue.glow = Math.min(1, nearStatue.glow + dt * 2);
       if (nearStatue.glow >= 0.95) this.hp = this.maxHp;
       return nearStatue;
     } else {
       this.isMeditating = false;
-      statues.forEach((s) => (s.glow = Math.max(0, s.glow - dt * 2)));
+      world.statues.forEach((s) => (s.glow = Math.max(0, s.glow - dt * 2)));
     }
 
-    // Horizontal movement
-    const speed = 310;
-    if (input.keys.left) { this.vx = -speed; this.facing = -1; }
-    else if (input.keys.right) { this.vx = speed; this.facing = 1; }
-    else { this.vx = 0; }
+    // Collect Ability Scrolls
+    world.scrolls.forEach((sc) => {
+      if (!sc.collected && Math.abs((this.x + this.w / 2) - sc.x) < 40 && Math.abs((this.y + this.h / 2) - sc.y) < 55) {
+        sc.collected = true;
+        this.abilities[sc.ability] = true;
+        this.bannerText = `Skill Learned: ${sc.title}`;
+        this.bannerTimer = 3.5;
+      }
+    });
 
-    // Jump
-    if (input.justPressed.jump && this.onGround) {
-      this.vy = -660;
-      this.onGround = false;
-    }
-    if (!input.keys.jump && this.vy < -250) {
-      this.vy *= 0.65;
+    // Dash Execution
+    if (this.abilities.dash && input.justPressed.dash && this.dashCooldown <= 0 && this.dashTimer <= 0) {
+      this.dashTimer = 0.16;
+      this.dashCooldown = 0.65;
+      this.vy = 0;
     }
 
-    // Slash with Rusty Amegatana
+    if (this.dashTimer > 0) {
+      this.dashTimer -= dt;
+      this.vx = this.facing * 820;
+      this.vy = 0;
+      this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.55 });
+    } else {
+      const speed = 320;
+      if (input.keys.left) { this.vx = -speed; this.facing = -1; }
+      else if (input.keys.right) { this.vx = speed; this.facing = 1; }
+      else { this.vx = 0; }
+
+      if (input.justPressed.jump && this.onGround) {
+        this.vy = -680;
+        this.onGround = false;
+      }
+      if (!input.keys.jump && this.vy < -260) this.vy *= 0.65;
+      this.vy += 1650 * dt;
+    }
+
+    // Slash
     if (input.justPressed.attack && this.attackTimer <= 0) {
-      this.attackTimer = 0.22;
+      this.attackTimer = this.attackDuration;
       if (input.keys.up) this.attackDir = 'up';
       else if (input.keys.down && !this.onGround) this.attackDir = 'down';
       else this.attackDir = 'forward';
     }
 
-    // Gravity & Collisions
-    this.vy += 1650 * dt;
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
     this.onGround = false;
-    for (const p of platforms) {
+    for (const p of world.platforms) {
       if (this.vy >= 0 && this.x + this.w > p.x && this.x < p.x + p.w) {
-        if (this.y + this.h >= p.y && this.y + this.h - this.vy * dt <= p.y + 12) {
+        if (this.y + this.h >= p.y && this.y + this.h - this.vy * dt <= p.y + 14) {
           this.y = p.y - this.h;
           this.vy = 0;
           this.onGround = true;
@@ -78,66 +127,7 @@ export class Player {
     return nearStatue;
   }
 
-  draw(ctx, cameraX) {
-    const cx = this.x - cameraX + this.w / 2;
-    const cy = this.y + this.h;
-    const runBob = this.onGround && Math.abs(this.vx) > 0 ? Math.sin(this.animTime * 16) * 4 : 0;
-    const lean = this.isMeditating ? 0 : (this.vx !== 0 ? this.facing * 5 : 0);
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // Flowing Red Scarf
-    ctx.strokeStyle = '#b83232';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(lean, -38 + runBob);
-    const wave = Math.sin(this.animTime * 10) * 5;
-    ctx.quadraticCurveTo(-this.facing * 16, -40 + wave, -this.facing * 28, -32 - wave);
-    ctx.stroke();
-
-    // Samurai Body & Legs (Ninja-like stance)
-    ctx.fillStyle = '#182226';
-    if (this.isMeditating) {
-      ctx.fillRect(-14, -28, 28, 28);
-    } else {
-      const stride = this.onGround ? Math.sin(this.animTime * 16) * 8 : 6;
-      ctx.fillRect(-9 + stride, -18, 6, 18);
-      ctx.fillRect(3 - stride, -18, 6, 18);
-      ctx.fillRect(-10 + lean * 0.5, -40 + runBob, 20, 24);
-    }
-
-    // Head & Straw Kasa Hat
-    const headY = this.isMeditating ? -34 : -44 + runBob;
-    ctx.fillStyle = '#d9c8b4';
-    ctx.fillRect(-6 + lean, headY - 6, 12, 10);
-    ctx.fillStyle = '#6e5233';
-    ctx.beginPath();
-    ctx.moveTo(-22 + lean, headY - 4);
-    ctx.lineTo(lean, headY - 16);
-    ctx.lineTo(22 + lean, headY - 4);
-    ctx.closePath();
-    ctx.fill();
-
-    // Rusty Amegatana Sword & Slash Arc
-    if (this.attackTimer > 0) {
-      ctx.strokeStyle = this.swordLevel === 0 ? '#a86443' : '#d8f3ff';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      if (this.attackDir === 'up') ctx.arc(0, -45, 42, Math.PI * 1.15, Math.PI * 1.85);
-      else if (this.attackDir === 'down') ctx.arc(0, -10, 42, Math.PI * 0.15, Math.PI * 0.85);
-      else if (this.facing === 1) ctx.arc(10, -28, 44, -0.8, 0.8);
-      else ctx.arc(-10, -28, 44, Math.PI - 0.8, Math.PI + 0.8);
-      ctx.stroke();
-    } else if (!this.isMeditating) {
-      ctx.strokeStyle = '#7a442a'; // Rusty blade at hip
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-this.facing * 8, -22 + runBob);
-      ctx.lineTo(-this.facing * 26, -30 + runBob);
-      ctx.stroke();
-    }
-
-    ctx.restore();
+  draw(ctx, cameraX, cameraY) {
+    drawSamurai(ctx, this, cameraX, cameraY);
   }
 }
