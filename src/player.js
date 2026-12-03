@@ -10,6 +10,7 @@ export class Player {
     this.maxHp = 5; this.hp = 5; this.invulnTimer = 0;
     this.swordLevel = 0;
     this.swordNames = ['Rusty Amegatana', 'Polished Amegatana', 'Awakened Amegatana'];
+    this.fragments = 0; this.explainedFragments = false;
 
     this.abilities = { dash: false };
     this.dashTimer = 0; this.dashCooldown = 0;
@@ -22,9 +23,18 @@ export class Player {
     this.isMeditating = false; this.bannerText = ''; this.bannerTimer = 0;
   }
 
+  addFragments(amount) {
+    this.fragments += amount;
+    if (!this.explainedFragments) {
+      this.explainedFragments = true;
+      this.bannerText = 'Sword Fragment! Bring fragments to the Blacksmith to upgrade your Amegatana.';
+      this.bannerTimer = 5.0;
+    }
+  }
+
   getSlashBox() {
     if (this.attackTimer <= 0) return null;
-    const extra = this.comboStep === 2 ? 16 : 0;
+    const extra = (this.comboStep === 2 ? 16 : 0) + this.swordLevel * 8;
     if (this.attackDir === 'up') return { x: this.x - 18, y: this.y - 52, w: 64, h: 56 };
     if (this.attackDir === 'down') return { x: this.x - 18, y: this.y + 44, w: 64, h: 56 };
     return { x: this.facing === 1 ? this.x + 18 : this.x - (66 + extra), y: this.y - 4, w: 66 + extra, h: 58 };
@@ -55,30 +65,48 @@ export class Player {
     this.afterimages = this.afterimages.filter((a) => a.alpha > 0);
     this.shadowSmoke.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 16; s.life -= dt * 3; });
     this.shadowSmoke = this.shadowSmoke.filter((s) => s.life > 0);
-    this.sparks.forEach((sp) => { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt * 3.2; });
-    this.sparks = this.sparks.filter((sp) => sp.life > 0);
 
     if (this.y > 1250) {
       this.x = this.spawnX; this.y = this.spawnY; this.vx = 0; this.vy = 0;
       this.hp = Math.max(1, this.hp - 1);
     }
 
-    const nearStatue = world.statues.find((s) => Math.abs((this.x + this.w / 2) - s.x) < 55 && this.onGround);
+    // Check near Blacksmith (Reforge Amegatana!)
+    const nearSmith = Math.abs((this.x + 14) - world.blacksmith.x) < 65 && this.onGround;
+    if (nearSmith && input.justPressed.interact) {
+      if (this.swordLevel === 0 && this.fragments >= 50) {
+        this.fragments -= 50; this.swordLevel = 1; this.shakeTimer = 0.15;
+        this.bannerText = 'Reforged: Polished Amegatana! (Damage Increased)'; this.bannerTimer = 4.0;
+      } else if (this.swordLevel === 1 && this.fragments >= 150) {
+        this.fragments -= 150; this.swordLevel = 2; this.shakeTimer = 0.2;
+        this.bannerText = 'Awakened: Awakened Amegatana! (Maximum Power)'; this.bannerTimer = 4.0;
+      }
+    }
+
+    // Buddha Statue Meditation
+    const nearStatue = world.statues.find((s) => Math.abs((this.x + 14) - s.x) < 55 && this.onGround);
     if (nearStatue && input.keys.interact && this.dashTimer <= 0) {
       this.isMeditating = true; this.vx = 0;
-      this.spawnX = nearStatue.x - this.w / 2; this.spawnY = nearStatue.y - this.h;
+      this.spawnX = nearStatue.x - 14; this.spawnY = nearStatue.y - this.h;
       nearStatue.glow = Math.min(1, nearStatue.glow + dt * 2);
       if (nearStatue.glow >= 0.95) this.hp = this.maxHp;
-      return nearStatue;
+      return { nearStatue, nearSmith };
     } else {
       this.isMeditating = false;
       world.statues.forEach((s) => (s.glow = Math.max(0, s.glow - dt * 2)));
     }
 
+    // Collect Ability Scrolls & Chests
     world.scrolls.forEach((sc) => {
-      if (!sc.collected && Math.abs((this.x + this.w / 2) - sc.x) < 40 && Math.abs((this.y + this.h / 2) - sc.y) < 55) {
+      if (!sc.collected && Math.abs((this.x + 14) - sc.x) < 40 && Math.abs((this.y + 29) - sc.y) < 55) {
         sc.collected = true; this.abilities[sc.ability] = true;
         this.bannerText = `Skill Learned: ${sc.title}`; this.bannerTimer = 3.5;
+      }
+    });
+    world.chests.forEach((c) => {
+      if (!c.opened && Math.abs((this.x + 14) - c.x) < 40 && Math.abs((this.y + 29) - c.y) < 50) {
+        c.opened = true; this.addFragments(c.amount);
+        this.bannerText = `Found ${c.amount} Sword Fragments!`; this.bannerTimer = 3.0;
       }
     });
 
@@ -96,25 +124,16 @@ export class Player {
         else if (input.keys.right) { this.vx = speed; this.facing = 1; }
         else { this.vx = 0; }
       }
-
       if (input.justPressed.jump) {
-        if (this.onGround) {
-          this.vy = -700; this.onGround = false;
-        } else if (this.onWall !== 0) {
-          // Wall Jump!
-          this.vy = -660;
-          this.vx = -this.onWall * 390;
-          this.facing = -this.onWall;
-          this.wallJumpLock = 0.16;
-          this.onWall = 0;
-          for (let i = 0; i < 6; i++) {
-            this.shadowSmoke.push({ x: this.x + 14, y: this.y + 30, vx: this.facing * 90, vy: (Math.random() - 0.5) * 90, r: 4, life: 0.7 });
-          }
+        if (this.onGround) { this.vy = -700; this.onGround = false; }
+        else if (this.onWall !== 0) {
+          this.vy = -660; this.vx = -this.onWall * 390; this.facing = -this.onWall;
+          this.wallJumpLock = 0.16; this.onWall = 0;
         }
       }
       if (!input.keys.jump && this.vy < -260) this.vy *= 0.65;
       this.vy += 1650 * dt;
-      if (this.onWall !== 0 && this.vy > 140) this.vy = 140; // Controlled ninja wall slide!
+      if (this.onWall !== 0 && this.vy > 140) this.vy = 140;
     } else {
       this.vy += 1650 * dt;
     }
@@ -126,27 +145,33 @@ export class Player {
       else { this.attackDir = 'forward'; this.comboStep = this.comboResetTimer > 0 ? (this.comboStep + 1) % 3 : 0; this.comboResetTimer = 0.65; }
     }
 
-    this._moveAndCollide(dt, world.platforms);
-    if (this.onWall !== 0 && !this.onGround && Math.random() < 0.35) {
-      this.shadowSmoke.push({ x: this.onWall === 1 ? this.x + this.w : this.x, y: this.y + 38, vx: -this.onWall * 20, vy: -30, r: 3.5, life: 0.5 });
-    }
-    return nearStatue;
+    // Cuttable Bamboo Barrier Hit Check
+    const slash = this.getSlashBox();
+    world.bambooWalls.forEach((bw) => {
+      if (bw.shake > 0) bw.shake -= dt;
+      if (bw.hp > 0 && slash && !this.hitSet.has(bw) &&
+          slash.x < bw.x + bw.w && slash.x + slash.w > bw.x && slash.y < bw.y + bw.h && slash.y + slash.h > bw.y) {
+        this.hitSet.add(bw); bw.hp -= 1; bw.shake = 0.2; this.shakeTimer = 0.1;
+        for (let i = 0; i < 8; i++) this.shadowSmoke.push({ x: bw.x + 20, y: bw.y + 80, vx: (Math.random() - 0.5) * 180, vy: -80 - Math.random() * 120, r: 5, life: 0.8 });
+      }
+    });
+
+    this._moveAndCollide(dt, world);
+    return { nearStatue, nearSmith };
   }
 
-  _moveAndCollide(dt, platforms) {
-    this.x += this.vx * dt;
-    this.onWall = 0;
-    for (const p of platforms) {
-      if (p.h <= 30) continue; // Only thick walls/pillars allow wall-clinging
+  _moveAndCollide(dt, world) {
+    const solids = [...world.platforms, ...world.bambooWalls.filter((b) => b.hp > 0)];
+    this.x += this.vx * dt; this.onWall = 0;
+    for (const p of solids) {
+      if (p.h <= 30) continue;
       if (this.y + this.h > p.y + 6 && this.y < p.y + p.h - 6) {
         if (this.vx > 0 && this.x + this.w > p.x && this.x < p.x) { this.x = p.x - this.w; this.onWall = 1; }
         else if (this.vx < 0 && this.x < p.x + p.w && this.x + this.w > p.x + p.w) { this.x = p.x + p.w; this.onWall = -1; }
       }
     }
-
-    this.y += this.vy * dt;
-    this.onGround = false;
-    for (const p of platforms) {
+    this.y += this.vy * dt; this.onGround = false;
+    for (const p of world.platforms) {
       if (this.vy >= 0 && this.x + this.w > p.x && this.x < p.x + p.w) {
         if (this.y + this.h >= p.y && this.y + this.h - this.vy * dt <= p.y + 14) {
           this.y = p.y - this.h; this.vy = 0; this.onGround = true; this.onWall = 0;
