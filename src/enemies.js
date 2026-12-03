@@ -15,48 +15,77 @@ export class EnemyManager {
       { x: 1200, y: 416, type: 'runner', minX: 1000, maxX: 1400 },
       { x: 1890, y: 296, type: 'shuriken', minX: 1850, maxX: 1960 },
       { x: 2450, y: 286, type: 'runner', minX: 2410, maxX: 2540 },
-      { x: 3000, y: 426, type: 'runner', minX: 2800, maxX: 3150 },
+      { x: 3000, y: 426, type: 'smoke', minX: 2800, maxX: 3150 },
       { x: 3740, y: 386, type: 'shuriken', minX: 3690, maxX: 3870 },
       { x: 4250, y: 126, type: 'runner', minX: 4180, maxX: 4380 },
       { x: 4850, y: 426, type: 'runner', minX: 4680, maxX: 5050 },
       { x: 5380, y: 236, type: 'shuriken', minX: 5330, maxX: 5490 },
-      { x: 5850, y: 426, type: 'runner', minX: 5600, maxX: 6100 },
+      { x: 5850, y: 426, type: 'smoke', minX: 5600, maxX: 6100 },
       { x: 6460, y: 526, type: 'runner', minX: 6360, maxX: 6620 },
-      { x: 7150, y: 626, type: 'runner', minX: 6900, maxX: 7350 },
+      { x: 7150, y: 626, type: 'smoke', minX: 6900, maxX: 7350 },
       { x: 7580, y: 336, type: 'shuriken', minX: 7550, maxX: 7690 },
       { x: 8300, y: 406, type: 'runner', minX: 8100, maxX: 8520 },
       { x: 8820, y: 366, type: 'shuriken', minX: 8760, maxX: 8920 },
-      { x: 9750, y: 386, type: 'runner', minX: 9550, maxX: 9950 },
+      { x: 9750, y: 386, type: 'smoke', minX: 9550, maxX: 9950 },
       { x: 10280, y: 196, type: 'shuriken', minX: 10220, maxX: 10390 },
-      { x: 10450, y: 386, type: 'runner', minX: 10250, maxX: 10650 },
       { x: 11400, y: 386, type: 'runner', minX: 11200, maxX: 11650 },
-      { x: 11850, y: 386, type: 'shuriken', minX: 11700, maxX: 12000 },
-      { x: 12150, y: 386, type: 'runner', minX: 11950, maxX: 12380 }
+      { x: 11950, y: 386, type: 'smoke', minX: 11750, maxX: 12250 },
+      // New Zone 8 & 9 Ninjas
+      { x: 13850, y: 226, type: 'shuriken', minX: 13800, maxX: 13960 },
+      { x: 14650, y: 426, type: 'smoke', minX: 14450, maxX: 14950 },
+      { x: 15250, y: 426, type: 'runner', minX: 15050, maxX: 15500 },
+      { x: 15750, y: 266, type: 'shuriken', minX: 15700, maxX: 15880 },
+      { x: 16150, y: 426, type: 'smoke', minX: 15950, maxX: 16400 }
     ];
     this.enemies = data.map((d) => ({
-      ...d, w: 26, h: 54, vx: 0, vy: 0, hp: 2, facing: -1,
-      timer: 0, hurtTimer: 0, slashTimer: 0, anim: Math.random() * 6
+      ...d, w: 26, h: 54, vx: 0, vy: 0, hp: d.type === 'smoke' ? 3 : 2, facing: -1,
+      timer: 0, hurtTimer: 0, slashTimer: 0, vanishTimer: 0, tpCooldown: 0, anim: Math.random() * 6
     }));
   }
 
   update(dt, player, platforms) {
     const slashBox = player.getSlashBox();
-
     this.smokePuffs.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 24; p.life -= dt * 2.5; });
     this.smokePuffs = this.smokePuffs.filter((p) => p.life > 0);
 
     this.enemies.forEach((e) => {
       if (e.hp <= 0) return;
+      const dx = (player.x + player.w / 2) - (e.x + e.w / 2);
+      if (Math.abs(dx) > 1500) return;
+
       e.anim += dt;
       if (e.hurtTimer > 0) e.hurtTimer -= dt;
       if (e.timer > 0) e.timer -= dt;
       if (e.slashTimer > 0) e.slashTimer -= dt;
+      if (e.tpCooldown > 0) e.tpCooldown -= dt;
 
-      const dx = (player.x + player.w / 2) - (e.x + e.w / 2);
+      // Smoke Ninja Teleport Ambush!
+      if (e.vanishTimer > 0) {
+        e.vanishTimer -= dt;
+        if (e.vanishTimer <= 0) {
+          e.x = player.x - player.facing * 75;
+          e.y = player.y - 4;
+          e.facing = player.facing;
+          e.slashTimer = 0.28;
+          this._spawnSmoke(e.x + 13, e.y + 27, 12);
+        }
+        return;
+      }
+
       const dy = Math.abs((player.y + player.h / 2) - (e.y + e.h / 2));
       const dist = Math.abs(dx);
 
       if (e.hurtTimer > 0.1) {
+        e.x += e.vx * dt;
+      } else if (e.type === 'smoke') {
+        if (dist < 320 && dy < 110 && e.tpCooldown <= 0 && player.onGround) {
+          this._spawnSmoke(e.x + 13, e.y + 27, 12);
+          e.vanishTimer = 0.45;
+          e.tpCooldown = 3.6;
+          return;
+        }
+        e.facing = dx > 0 ? 1 : -1;
+        e.vx = dist < 260 && dist > 40 ? e.facing * 250 : 0;
         e.x += e.vx * dt;
       } else if (e.type === 'runner') {
         if (dist < 300 && dy < 95) {
@@ -90,12 +119,10 @@ export class EnemyManager {
         e.hp -= player.swordLevel === 0 ? 1 : 2;
         e.hurtTimer = 0.25; e.vx = player.facing * 250; player.shakeTimer = 0.08;
         if (player.attackDir === 'down') player.vy = -570;
-        if (e.hp <= 0) this._spawnDeathSmoke(e.x + e.w / 2, e.y + e.h / 2);
+        if (e.hp <= 0) this._spawnSmoke(e.x + e.w / 2, e.y + e.h / 2, 12);
       }
 
-      if (e.hp > 0 && this._overlap(player, e)) {
-        player.takeDamage(1, e.x < player.x ? 1 : -1);
-      }
+      if (e.hp > 0 && this._overlap(player, e)) player.takeDamage(1, e.x < player.x ? 1 : -1);
     });
 
     this.shurikens.forEach((s) => {
@@ -107,9 +134,9 @@ export class EnemyManager {
     this.shurikens = this.shurikens.filter((s) => s.life > 0);
   }
 
-  _spawnDeathSmoke(x, y) {
-    for (let i = 0; i < 10; i++) {
-      this.smokePuffs.push({ x, y, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, r: 8, life: 1 });
+  _spawnSmoke(x, y, count) {
+    for (let i = 0; i < count; i++) {
+      this.smokePuffs.push({ x, y, vx: (Math.random() - 0.5) * 150, vy: (Math.random() - 0.5) * 150, r: 8, life: 1 });
     }
   }
 
@@ -120,7 +147,7 @@ export class EnemyManager {
   draw(ctx, cameraX, cameraY) {
     this.enemies.forEach((e) => { if (e.hp > 0) drawNinja(ctx, e, cameraX, cameraY); });
     this.smokePuffs.forEach((p) => {
-      ctx.fillStyle = `rgba(30, 38, 48, ${p.life * 0.85})`;
+      ctx.fillStyle = `rgba(30, 42, 52, ${p.life * 0.85})`;
       ctx.beginPath(); ctx.arc(p.x - cameraX, p.y - cameraY, p.r, 0, Math.PI * 2); ctx.fill();
     });
     this.shurikens.forEach((s) => {
