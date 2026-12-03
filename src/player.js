@@ -1,4 +1,4 @@
-import { drawSamurai } from './playerArt.js?v=3';
+import { drawSamurai } from './playerArt.js?v=4';
 import { sfx } from './audio.js';
 
 export class Player {
@@ -7,6 +7,7 @@ export class Player {
     this.x = x; this.y = y; this.w = 28; this.h = 58;
     this.vx = 0; this.vy = 0; this.facing = 1;
     this.onGround = false; this.onWall = 0; this.wallJumpLock = 0;
+    this.runTime = 0; this.isNarutoRunning = false;
 
     this.maxHp = 5; this.hp = 5; this.invulnTimer = 0;
     this.swordLevel = 0;
@@ -45,7 +46,7 @@ export class Player {
   takeDamage(amount, pushDir) {
     if (this.invulnTimer > 0 || this.dashTimer > 0) return;
     this.hp -= amount; this.invulnTimer = 1.0; this.shakeTimer = 0.14;
-    this.vx = pushDir * 280; this.vy = -260; sfx.play('parry');
+    this.vx = pushDir * 280; this.vy = -260; this.runTime = 0; sfx.play('parry');
     if (this.hp <= 0) {
       this.hp = this.maxHp; this.x = this.spawnX; this.y = this.spawnY; this.vx = 0; this.vy = 0;
       this.bannerText = 'Awakened at Buddha Statue'; this.bannerTimer = 2.5;
@@ -69,11 +70,9 @@ export class Player {
 
     if (this.y > 1250) { this.x = this.spawnX; this.y = this.spawnY; this.vx = 0; this.vy = 0; this.hp = Math.max(1, this.hp - 1); }
 
-    // Check Spawn Lore Scroll
     const loreScroll = world.scrolls.find((s) => s.ability === 'lore' && Math.abs((this.x + 14) - s.x) < 48);
     this.readingLore = Boolean(loreScroll && Math.abs(this.vx) < 10 && this.onGround);
 
-    // Blacksmith Reforge
     const nearSmith = Math.abs((this.x + 14) - world.blacksmith.x) < 65 && this.onGround;
     if (nearSmith && input.justPressed.interact) {
       if (this.swordLevel === 0 && this.fragments >= 50) {
@@ -85,11 +84,10 @@ export class Player {
       }
     }
 
-    // Buddha Meditation
     const nearStatue = world.statues.find((s) => Math.abs((this.x + 14) - s.x) < 55 && this.onGround);
     if (nearStatue && input.keys.interact && this.dashTimer <= 0) {
       if (!this.isMeditating) sfx.play('meditate');
-      this.isMeditating = true; this.vx = 0;
+      this.isMeditating = true; this.vx = 0; this.runTime = 0;
       this.spawnX = nearStatue.x - 14; this.spawnY = nearStatue.y - this.h;
       nearStatue.glow = Math.min(1, nearStatue.glow + dt * 2);
       if (nearStatue.glow >= 0.95) this.hp = this.maxHp;
@@ -99,7 +97,6 @@ export class Player {
       world.statues.forEach((s) => (s.glow = Math.max(0, s.glow - dt * 2)));
     }
 
-    // Collect Magic Scrolls & Chests
     world.scrolls.forEach((sc) => {
       if (sc.ability !== 'lore' && !sc.collected && Math.abs((this.x + 14) - sc.x) < 42 && Math.abs((this.y + 29) - sc.y) < 55) {
         sc.collected = true; this.abilities[sc.ability] = true; sfx.play('pickup');
@@ -118,16 +115,20 @@ export class Player {
       this.dashTimer = 0.18; this.dashCooldown = 0.65; this.vy = 0; this.shakeTimer = 0.06; sfx.play('dash');
     }
 
-    const jumpPower = this.abilities.highJump ? -860 : -700; // +50% jump height!
+    const jumpPower = this.abilities.highJump ? -860 : -700;
     if (this.dashTimer > 0) {
       this.dashTimer -= dt; this.vx = this.facing * 860; this.vy = 0;
       this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.75 });
     } else if (this.invulnTimer < 0.8) {
       if (this.wallJumpLock <= 0) {
-        const speed = 325;
-        if (input.keys.left) { this.vx = -speed; this.facing = -1; }
-        else if (input.keys.right) { this.vx = speed; this.facing = 1; }
-        else { this.vx = 0; }
+        const movingDir = input.keys.left ? -1 : (input.keys.right ? 1 : 0);
+        if (movingDir !== 0 && movingDir === this.facing && this.attackTimer <= 0) this.runTime += dt;
+        else if (movingDir === 0) this.runTime = 0;
+        else { this.facing = movingDir; this.runTime = 0; }
+
+        this.isNarutoRunning = this.runTime >= 3.0;
+        const speed = this.isNarutoRunning ? 430 : 300;
+        this.vx = movingDir * speed;
       }
       if (input.justPressed.jump) {
         if (this.onGround) { this.vy = jumpPower; this.onGround = false; sfx.play('jump'); }
