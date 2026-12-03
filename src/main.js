@@ -26,6 +26,8 @@ const enemies = new EnemyManager();
 
 let cameraX = player.x - canvas.width * 0.35;
 let cameraY = player.y - canvas.height * 0.6;
+let forgeAnim = 0;
+let prevSwordLevel = 0;
 let lastTime = performance.now();
 
 function drawHUD({ nearStatue, nearSmith }) {
@@ -37,26 +39,22 @@ function drawHUD({ nearStatue, nearSmith }) {
   ctx.fillStyle = '#9fb3ad'; ctx.font = '14px sans-serif';
   ctx.fillText(`Weapon: ${player.swordNames[player.swordLevel]}`, 24, 62);
 
-  // Sword Fragments Counter
-  ctx.fillStyle = '#74c0fc';
-  ctx.font = 'bold 14px sans-serif';
+  ctx.fillStyle = '#74c0fc'; ctx.font = 'bold 14px sans-serif';
   ctx.fillText(`Sword Fragments: ${player.fragments}`, 24, 84);
 
   if (player.abilities.dash && dashBtn) {
     dashBtn.classList.remove('hidden');
-    ctx.fillStyle = player.dashCooldown <= 0 ? '#7ae0f5' : '#4a6269';
-    ctx.font = '13px sans-serif';
+    ctx.fillStyle = player.dashCooldown <= 0 ? '#7ae0f5' : '#4a6269'; ctx.font = '13px sans-serif';
     ctx.fillText(player.dashCooldown <= 0 ? 'Shadow Step: Ready [Shift / Right-Click]' : 'Shadow Step: Recharging...', 24, 106);
   }
 
   ctx.fillStyle = 'rgba(200, 220, 215, 0.45)'; ctx.font = '13px sans-serif';
   ctx.fillText('Move: A/D | Jump/Wall-Jump: W/Space | Slash: J / Left-Click | Interact: E', 24, canvas.height - 20);
 
-  // Prompts for Buddha Statue or Blacksmith
   if (nearStatue) {
     if (interactBtn) { interactBtn.textContent = 'Meditate'; interactBtn.classList.remove('hidden'); }
     ctx.fillStyle = '#f3c669'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(player.isMeditating ? 'Meditating... Restoring Spirit' : 'Hold [E] to Meditate at Buddha Statue', canvas.width / 2, 110);
+    ctx.fillText(player.isMeditating ? 'Meditating... Levitating in Spirit' : 'Hold [E] to Meditate at Buddha Statue', canvas.width / 2, 110);
     ctx.textAlign = 'left';
   } else if (nearSmith) {
     if (interactBtn) { interactBtn.textContent = 'Reforge'; interactBtn.classList.remove('hidden'); }
@@ -64,8 +62,7 @@ function drawHUD({ nearStatue, nearSmith }) {
     let msg = 'Master Blacksmith: Your Amegatana has reached its Awakened peak!';
     if (player.swordLevel === 0) msg = `Master Blacksmith: Press [E] to forge Polished Amegatana (Cost: 50 Fragments | You have: ${player.fragments})`;
     else if (player.swordLevel === 1) msg = `Master Blacksmith: Press [E] to forge Awakened Amegatana (Cost: 150 Fragments | You have: ${player.fragments})`;
-    ctx.fillText(msg, canvas.width / 2, 110);
-    ctx.textAlign = 'left';
+    ctx.fillText(msg, canvas.width / 2, 110); ctx.textAlign = 'left';
   } else if (interactBtn) {
     interactBtn.classList.add('hidden');
   }
@@ -80,7 +77,9 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
+  if (forgeAnim > 0) forgeAnim -= dt;
   const status = player.update(dt, input, world);
+  if (player.swordLevel > prevSwordLevel) { prevSwordLevel = player.swordLevel; forgeAnim = 1.6; }
   if (player.isMeditating) enemies.spawnAll();
   enemies.update(dt, player, world.platforms);
 
@@ -92,7 +91,7 @@ function loop(now) {
   const shakeX = player.shakeTimer > 0 ? (Math.random() - 0.5) * 6 : 0;
   const shakeY = player.shakeTimer > 0 ? (Math.random() - 0.5) * 6 : 0;
 
-  world.draw(ctx, cameraX + shakeX, cameraY + shakeY, canvas.width, canvas.height, player.animTime);
+  world.draw(ctx, cameraX + shakeX, cameraY + shakeY, canvas.width, canvas.height, player.animTime, forgeAnim);
   enemies.draw(ctx, cameraX + shakeX, cameraY + shakeY);
   player.draw(ctx, cameraX + shakeX, cameraY + shakeY);
   drawHUD(status);
