@@ -1,3 +1,5 @@
+import { drawAmegatana } from './swordArt.js';
+
 export function drawSamurai(ctx, p, cameraX, cameraY) {
   p.shadowSmoke.forEach((s) => {
     ctx.fillStyle = `rgba(30, 42, 48, ${s.life * 0.65})`;
@@ -16,14 +18,17 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   const cx = p.x - cameraX + p.w / 2, cy = p.y - cameraY + p.h;
   const isWallSliding = !p.onGround && p.onWall !== 0;
-  const isRunning = p.onGround && Math.abs(p.vx) > 10;
+  const isMoving = p.onGround && Math.abs(p.vx) > 10;
+  const isNaruto = isMoving && p.isNarutoRunning && p.attackTimer <= 0;
   const isDashing = p.dashTimer > 0, attacking = p.attackTimer > 0;
   const t = attacking ? 1 - (p.attackTimer / p.attackDuration) : 0;
   const swing = attacking ? (t < 0.18 ? -0.2 * (t / 0.18) : -0.2 + 1.2 * Math.sin(((t - 0.18) / 0.82) * (Math.PI / 2))) : 0;
-  const runCycle = p.animTime * 15;
+
+  const cycle = p.animTime * (isNaruto ? 20 : 12);
   const lungeX = attacking ? Math.max(0, swing) * (p.comboStep === 2 ? 14 : 6) : 0;
   const floatY = p.isMeditating ? -18 + Math.sin(p.animTime * 3.2) * 5 : 0;
-  const bob = p.isMeditating ? floatY : (isDashing || isWallSliding ? 0 : (isRunning ? Math.abs(Math.sin(runCycle)) * -4 : (attacking ? 2.5 : 0)));
+  const idleBreath = !isMoving && p.onGround && !attacking ? Math.sin(p.animTime * 3) * 1.2 : 0;
+  const bob = p.isMeditating ? floatY : (isDashing || isWallSliding ? 0 : (isMoving ? Math.abs(Math.sin(cycle)) * (isNaruto ? -5 : -3) : idleBreath));
   const renderFacing = isWallSliding ? p.onWall : p.facing;
 
   ctx.save(); ctx.translate(cx + lungeX * renderFacing, cy);
@@ -35,7 +40,7 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   }
 
   ctx.scale(renderFacing, 1);
-  _drawScarf(ctx, p, bob, isDashing, isWallSliding);
+  _drawScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto);
 
   if (p.isMeditating) {
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
@@ -48,6 +53,7 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     ctx.restore(); return;
   }
 
+  // Natural Articulated Hakama Legs
   const drawLeg = (thighA, kneeA, col) => {
     ctx.save(); ctx.translate(0, -24); ctx.rotate(thighA);
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.lineTo(8, 14); ctx.lineTo(-7, 14); ctx.fill();
@@ -58,18 +64,22 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   if (isWallSliding) { drawLeg(-0.95, 1.15, '#11181c'); drawLeg(-0.35, 0.55, '#1d2b30'); }
   else if (isDashing) { drawLeg(0.95, 0.35, '#11181c'); drawLeg(-0.85, 1.25, '#1d2b30'); }
-  else if (!p.onGround) { const r = p.vy < 0; drawLeg(r ? 0.55 : 0.25, r ? 0.65 : 0.4, '#11181c'); drawLeg(r ? -0.85 : -0.45, r ? 1.15 : 0.7, '#1d2b30'); }
+  else if (!p.onGround) { const r = p.vy < 0; drawLeg(r ? 0.55 : 0.2, r ? 0.65 : 0.35, '#11181c'); drawLeg(r ? -0.85 : -0.4, r ? 1.15 : 0.65, '#1d2b30'); }
   else if (attacking) { const d = p.comboStep === 2 ? 0.75 : 0.5; drawLeg(d, -0.15, '#11181c'); drawLeg(-d - 0.1, 0.55, '#1d2b30'); }
-  else if (isRunning) { const s = Math.sin(runCycle); drawLeg(-s * 0.65, Math.max(0, s * 0.8), '#11181c'); drawLeg(s * 0.65, Math.max(0, -s * 0.8), '#1d2b30'); }
+  else if (isMoving) { const s = Math.sin(cycle) * (isNaruto ? 0.85 : 0.55); drawLeg(-s, Math.max(0, s * 1.1), '#11181c'); drawLeg(s, Math.max(0, -s * 1.1), '#1d2b30'); }
   else { drawLeg(0.22, -0.15, '#11181c'); drawLeg(-0.25, 0.2, '#1d2b30'); }
 
+  // Samurai Armor Torso, Shoulder Guard & Kasa Hat
   ctx.save(); ctx.translate(0, -24 + bob);
-  ctx.rotate(isWallSliding ? -0.18 : (isDashing ? 0.55 : (attacking ? (p.comboStep === 2 ? 0.35 : -0.15 + swing * 0.42) : (isRunning ? 0.18 : 0.05))));
-  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1e2d34'; ctx.fillRect(-10, -23, 20, 23);
+  const torsoLean = isWallSliding ? -0.18 : (isDashing ? 0.58 : (isNaruto ? 0.52 : (attacking ? (p.comboStep === 2 ? 0.35 : -0.15 + swing * 0.42) : (isMoving ? 0.12 : 0.03))));
+  ctx.rotate(torsoLean);
+  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1e2d34'; ctx.beginPath(); ctx.roundRect(-10, -23, 20, 23, 3); ctx.fill();
+  ctx.fillStyle = p.abilities.armor ? '#a62626' : '#2d434d'; ctx.fillRect(-9, -21, 18, 5);
   ctx.fillStyle = '#fcc419'; ctx.fillRect(-9, -16, 18, p.abilities.armor ? 2.5 : 1.5);
   ctx.fillStyle = '#a82c2c'; ctx.fillRect(-10, -5, 20, 4.5);
   ctx.fillStyle = '#decbb6'; ctx.fillRect(-5, -33, 11, 10);
-  ctx.fillStyle = isDashing ? '#ffffff' : (p.abilities.armor ? '#ffd43b' : '#8ef0ff'); ctx.fillRect(1, -30, 4.5, 2.2);
+  ctx.fillStyle = '#c93434'; ctx.fillRect(-6, -24, 12, 4);
+  ctx.fillStyle = isDashing || isNaruto ? '#ffffff' : (p.abilities.armor ? '#ffd43b' : '#8ef0ff'); ctx.fillRect(1, -30, 4.5, 2.2);
   ctx.fillStyle = '#8c683e'; ctx.beginPath(); ctx.moveTo(-26, -30); ctx.lineTo(0, -45); ctx.lineTo(26, -30); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#3d2b16'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
 
@@ -78,8 +88,10 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     ctx.restore(); return;
   }
 
-  let bladeAngle = isDashing ? 2.6 : (isRunning ? -2.3 + Math.sin(runCycle) * 0.25 : -0.75);
-  let handX = isDashing ? -6 : (isRunning ? 4 : 7), handY = isDashing ? -28 : -31 + bob;
+  // Arms & Amegatana (Swept straight back during 3-sec Naruto Sprint!)
+  let bladeAngle = isDashing || isNaruto ? 2.75 : (isMoving ? -0.5 + Math.sin(cycle) * 0.2 : -0.65);
+  let handX = isDashing || isNaruto ? -16 : (isMoving ? 6 + Math.sin(cycle) * 3 : 7);
+  let handY = isDashing || isNaruto ? -30 + bob : -30 + bob;
   if (attacking) {
     if (p.attackDir === 'up') { bladeAngle = -0.3 - swing * 2.3; handX = 6 - swing * 4; handY = -36 - swing * 12; }
     else if (p.attackDir === 'down') { bladeAngle = 0.2 + swing * 2.3; handX = 6 - swing * 4; handY = -24 + swing * 10; }
@@ -89,13 +101,10 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   }
 
   ctx.strokeStyle = p.abilities.armor ? '#7a1c1c' : '#334a54'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(0, -40 + bob); ctx.lineTo(handX, handY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(isNaruto ? 4 : 0, -40 + bob); ctx.lineTo(handX, handY); ctx.stroke();
 
   ctx.save(); ctx.translate(handX, handY); ctx.rotate(bladeAngle);
-  ctx.fillStyle = '#2b1d14'; ctx.fillRect(-13, -2, 14, 4);
-  ctx.fillStyle = '#d4af57'; ctx.fillRect(1, -5, 3, 10);
-  ctx.fillStyle = p.swordLevel === 0 ? '#a86442' : (p.swordLevel === 1 ? '#e2eef2' : '#94f2ff');
-  ctx.beginPath(); ctx.moveTo(4, -2.2); ctx.lineTo(46, -1.2); ctx.lineTo(50, 0); ctx.lineTo(46, 1.8); ctx.lineTo(4, 2.2); ctx.fill();
+  drawAmegatana(ctx, p.swordLevel, p.animTime);
   ctx.restore();
 
   if (attacking && t > 0.12) {
@@ -112,16 +121,19 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   ctx.restore();
 }
 
-function _drawScarf(ctx, p, bob, isDashing, isWallSliding) {
-  const speedRatio = isWallSliding ? 0.15 : Math.min(1, Math.abs(p.vx) / 325);
-  const fallLift = p.onGround || p.isMeditating ? 0 : Math.max(-14, Math.min(20, p.vy * 0.03));
-  const neckX = -5, neckY = (p.isMeditating ? -28 : -44) + bob;
-  const reachX = isDashing ? -58 : (-8 - speedRatio * 34);
-  const reachY = isDashing ? neckY + 2 : (neckY + 26 - speedRatio * 24 - fallLift);
-  const wave1 = Math.sin(p.animTime * (4 + speedRatio * 12)) * (1.5 + speedRatio * 6);
-  const wave2 = Math.cos(p.animTime * (4 + speedRatio * 12) - 1.1) * (2 + speedRatio * 7);
+function _drawScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto) {
+  const speedRatio = isWallSliding ? 0.15 : Math.min(1, Math.abs(p.vx) / 300);
+  const isFalling = !p.onGround && !p.isMeditating && p.vy > 40;
+  const neckX = isNaruto ? 4 : -5, neckY = (p.isMeditating ? -28 : -44) + bob;
+
+  // When falling, scarf billows UPWARDS above his shoulders!
+  const reachX = isDashing || isNaruto ? -62 : (isFalling ? -24 - speedRatio * 18 : -8 - speedRatio * 34);
+  const reachY = isDashing || isNaruto ? neckY + 2 : (isFalling ? neckY - 26 - Math.min(22, p.vy * 0.03) : neckY + 28 - speedRatio * 24);
+  const wave1 = Math.sin(p.animTime * (5 + speedRatio * 12)) * (2 + speedRatio * 6);
+  const wave2 = Math.cos(p.animTime * (5 + speedRatio * 12) - 1.1) * (2.5 + speedRatio * 7);
+
   ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#d63636'; ctx.lineWidth = 4.5;
   ctx.beginPath(); ctx.moveTo(neckX, neckY);
-  ctx.bezierCurveTo(neckX + reachX * 0.45, neckY + (reachY - neckY) * 0.35 - wave1, neckX + reachX * 0.8, reachY + wave2, neckX + reachX, reachY + wave1);
+  ctx.bezierCurveTo(neckX + reachX * 0.45, neckY + (reachY - neckY) * 0.45 - wave1, neckX + reachX * 0.8, reachY + wave2, neckX + reachX, reachY + wave1);
   ctx.stroke(); ctx.restore();
 }
