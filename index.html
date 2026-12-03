@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Path of the Amegatana</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="mobile-controls">
+    <div class="dpad">
+      <button id="btn-left" aria-label="Left">◀</button>
+      <button id="btn-right" aria-label="Right">▶</button>
+    </div>
+    <div class="action-buttons">
+      <button id="btn-interact" class="hidden">Meditate</button>
+      <button id="btn-attack">Slash</button>
+      <button id="btn-jump">Jump</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
