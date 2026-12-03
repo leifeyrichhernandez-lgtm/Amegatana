@@ -4,7 +4,8 @@ export class Player {
   constructor(x, y) {
     this.spawnX = x; this.spawnY = y;
     this.x = x; this.y = y; this.w = 28; this.h = 58;
-    this.vx = 0; this.vy = 0; this.facing = 1; this.onGround = false;
+    this.vx = 0; this.vy = 0; this.facing = 1;
+    this.onGround = false; this.onWall = 0; this.wallJumpLock = 0;
 
     this.maxHp = 5; this.hp = 5; this.invulnTimer = 0;
     this.swordLevel = 0;
@@ -14,7 +15,8 @@ export class Player {
     this.dashTimer = 0; this.dashCooldown = 0;
     this.afterimages = []; this.sparks = []; this.shadowSmoke = [];
 
-    this.attackTimer = 0; this.attackDuration = 0.24; this.attackDir = 'forward';
+    this.attackTimer = 0; this.attackDuration = 0.30; this.attackDir = 'forward';
+    this.comboStep = 0; this.comboResetTimer = 0;
     this.hitSet = new Set();
     this.shakeTimer = 0; this.animTime = 0;
     this.isMeditating = false; this.bannerText = ''; this.bannerTimer = 0;
@@ -22,30 +24,28 @@ export class Player {
 
   getSlashBox() {
     if (this.attackTimer <= 0) return null;
-    if (this.attackDir === 'up') return { x: this.x - 18, y: this.y - 48, w: 64, h: 52 };
-    if (this.attackDir === 'down') return { x: this.x - 18, y: this.y + 44, w: 64, h: 52 };
-    return { x: this.facing === 1 ? this.x + 20 : this.x - 62, y: this.y - 4, w: 62, h: 58 };
+    const extra = this.comboStep === 2 ? 16 : 0;
+    if (this.attackDir === 'up') return { x: this.x - 18, y: this.y - 52, w: 64, h: 56 };
+    if (this.attackDir === 'down') return { x: this.x - 18, y: this.y + 44, w: 64, h: 56 };
+    return { x: this.facing === 1 ? this.x + 18 : this.x - (66 + extra), y: this.y - 4, w: 66 + extra, h: 58 };
   }
 
   takeDamage(amount, pushDir) {
     if (this.invulnTimer > 0 || this.dashTimer > 0) return;
-    this.hp -= amount;
-    this.invulnTimer = 1.0;
-    this.shakeTimer = 0.14;
-    this.vx = pushDir * 280;
-    this.vy = -260;
+    this.hp -= amount; this.invulnTimer = 1.0; this.shakeTimer = 0.14;
+    this.vx = pushDir * 280; this.vy = -260;
     if (this.hp <= 0) {
-      this.hp = this.maxHp;
-      this.x = this.spawnX; this.y = this.spawnY;
+      this.hp = this.maxHp; this.x = this.spawnX; this.y = this.spawnY;
       this.vx = 0; this.vy = 0;
-      this.bannerText = 'Awakened at Buddha Statue';
-      this.bannerTimer = 2.5;
+      this.bannerText = 'Awakened at Buddha Statue'; this.bannerTimer = 2.5;
     }
   }
 
   update(dt, input, world) {
     this.animTime += dt;
     if (this.attackTimer > 0) this.attackTimer -= dt;
+    if (this.wallJumpLock > 0) this.wallJumpLock -= dt;
+    if (this.comboResetTimer > 0) this.comboResetTimer -= dt; else this.comboStep = 0;
     if (this.dashCooldown > 0) this.dashCooldown -= dt;
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
     if (this.shakeTimer > 0) this.shakeTimer -= dt;
@@ -53,12 +53,12 @@ export class Player {
 
     this.afterimages.forEach((a) => (a.alpha -= dt * 3.8));
     this.afterimages = this.afterimages.filter((a) => a.alpha > 0);
-    this.shadowSmoke.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 18; s.life -= dt * 3; });
+    this.shadowSmoke.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 16; s.life -= dt * 3; });
     this.shadowSmoke = this.shadowSmoke.filter((s) => s.life > 0);
     this.sparks.forEach((sp) => { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt * 3.2; });
     this.sparks = this.sparks.filter((sp) => sp.life > 0);
 
-    if (this.y > 1150) {
+    if (this.y > 1250) {
       this.x = this.spawnX; this.y = this.spawnY; this.vx = 0; this.vy = 0;
       this.hp = Math.max(1, this.hp - 1);
     }
@@ -89,38 +89,70 @@ export class Player {
     if (this.dashTimer > 0) {
       this.dashTimer -= dt; this.vx = this.facing * 860; this.vy = 0;
       this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.75 });
-      this.shadowSmoke.push({ x: this.x + 14, y: this.y + 30, vx: -this.facing * 40, vy: (Math.random() - 0.5) * 40, r: 5, life: 0.8 });
     } else if (this.invulnTimer < 0.8) {
-      const speed = 325;
-      if (input.keys.left) { this.vx = -speed; this.facing = -1; }
-      else if (input.keys.right) { this.vx = speed; this.facing = 1; }
-      else { this.vx = 0; }
+      if (this.wallJumpLock <= 0) {
+        const speed = 325;
+        if (input.keys.left) { this.vx = -speed; this.facing = -1; }
+        else if (input.keys.right) { this.vx = speed; this.facing = 1; }
+        else { this.vx = 0; }
+      }
 
-      if (input.justPressed.jump && this.onGround) { this.vy = -700; this.onGround = false; }
+      if (input.justPressed.jump) {
+        if (this.onGround) {
+          this.vy = -700; this.onGround = false;
+        } else if (this.onWall !== 0) {
+          // Wall Jump!
+          this.vy = -660;
+          this.vx = -this.onWall * 390;
+          this.facing = -this.onWall;
+          this.wallJumpLock = 0.16;
+          this.onWall = 0;
+          for (let i = 0; i < 6; i++) {
+            this.shadowSmoke.push({ x: this.x + 14, y: this.y + 30, vx: this.facing * 90, vy: (Math.random() - 0.5) * 90, r: 4, life: 0.7 });
+          }
+        }
+      }
       if (!input.keys.jump && this.vy < -260) this.vy *= 0.65;
       this.vy += 1650 * dt;
+      if (this.onWall !== 0 && this.vy > 140) this.vy = 140; // Controlled ninja wall slide!
     } else {
       this.vy += 1650 * dt;
     }
 
     if (input.justPressed.attack && this.attackTimer <= 0) {
-      this.attackTimer = this.attackDuration; this.shakeTimer = 0.06;
-      this.hitSet.clear();
+      this.attackTimer = this.attackDuration; this.shakeTimer = 0.07; this.hitSet.clear();
       if (input.keys.up) this.attackDir = 'up';
       else if (input.keys.down && !this.onGround) this.attackDir = 'down';
-      else this.attackDir = 'forward';
+      else { this.attackDir = 'forward'; this.comboStep = this.comboResetTimer > 0 ? (this.comboStep + 1) % 3 : 0; this.comboResetTimer = 0.65; }
     }
 
-    this.x += this.vx * dt; this.y += this.vy * dt;
+    this._moveAndCollide(dt, world.platforms);
+    if (this.onWall !== 0 && !this.onGround && Math.random() < 0.35) {
+      this.shadowSmoke.push({ x: this.onWall === 1 ? this.x + this.w : this.x, y: this.y + 38, vx: -this.onWall * 20, vy: -30, r: 3.5, life: 0.5 });
+    }
+    return nearStatue;
+  }
+
+  _moveAndCollide(dt, platforms) {
+    this.x += this.vx * dt;
+    this.onWall = 0;
+    for (const p of platforms) {
+      if (p.h <= 30) continue; // Only thick walls/pillars allow wall-clinging
+      if (this.y + this.h > p.y + 6 && this.y < p.y + p.h - 6) {
+        if (this.vx > 0 && this.x + this.w > p.x && this.x < p.x) { this.x = p.x - this.w; this.onWall = 1; }
+        else if (this.vx < 0 && this.x < p.x + p.w && this.x + this.w > p.x + p.w) { this.x = p.x + p.w; this.onWall = -1; }
+      }
+    }
+
+    this.y += this.vy * dt;
     this.onGround = false;
-    for (const p of world.platforms) {
+    for (const p of platforms) {
       if (this.vy >= 0 && this.x + this.w > p.x && this.x < p.x + p.w) {
         if (this.y + this.h >= p.y && this.y + this.h - this.vy * dt <= p.y + 14) {
-          this.y = p.y - this.h; this.vy = 0; this.onGround = true;
+          this.y = p.y - this.h; this.vy = 0; this.onGround = true; this.onWall = 0;
         }
       }
     }
-    return nearStatue;
   }
 
   draw(ctx, cameraX, cameraY) {
