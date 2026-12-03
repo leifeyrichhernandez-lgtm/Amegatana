@@ -36,11 +36,8 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   ctx.translate(cx + lungeX * p.facing, cy);
   ctx.scale(p.facing, 1);
 
-  // Flowing Red Scarf
-  ctx.strokeStyle = '#c93434'; ctx.lineWidth = 4.5;
-  ctx.beginPath(); ctx.moveTo(-4, -43 + bob);
-  const wave = isDashing ? 0 : Math.sin(p.animTime * 11) * 6;
-  ctx.quadraticCurveTo(-24, -46 + wave, isDashing ? -52 : -36, -36 - wave); ctx.stroke();
+  // Dynamic Physics-Driven Red Scarf (hangs down when idle, billows in wind when running/jumping!)
+  _drawDynamicScarf(ctx, p, bob, isDashing);
 
   if (p.isMeditating) {
     ctx.fillStyle = '#1c2a30'; ctx.fillRect(-15, -24, 30, 24);
@@ -78,7 +75,7 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     drawLeg(0.22, -0.15, '#11181c'); drawLeg(-0.25, 0.2, '#1d2b30');
   }
 
-  // Torso & Kasa Hat
+  // Torso, Neck Collar & Kasa Hat
   ctx.save();
   ctx.translate(0, -24 + bob);
   const torsoRot = isDashing ? 0.55 : (attacking ? (p.comboStep === 2 ? 0.35 : -0.15 + swing * 0.42) : (isRunning ? 0.18 : 0.05));
@@ -87,6 +84,7 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   ctx.fillStyle = '#334a54'; ctx.fillRect(-7, -20, 14, 4);
   ctx.fillStyle = '#a82c2c'; ctx.fillRect(-9, -5, 18, 4);
   ctx.fillStyle = '#decbb6'; ctx.fillRect(-5, -32, 10, 10);
+  ctx.fillStyle = '#c93434'; ctx.fillRect(-6, -23, 12, 4); // Scarf wrapped around neck!
   ctx.fillStyle = isDashing ? '#ffffff' : '#8ef0ff'; ctx.fillRect(1, -29, 4, 2.2);
 
   ctx.fillStyle = '#85633b';
@@ -100,17 +98,11 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   let handY = isDashing ? -28 : -31 + bob;
 
   if (attacking) {
-    if (p.attackDir === 'up') {
-      bladeAngle = -0.3 - swing * 2.3; handX = 6 - swing * 4; handY = -36 - swing * 12;
-    } else if (p.attackDir === 'down') {
-      bladeAngle = 0.2 + swing * 2.3; handX = 6 - swing * 4; handY = -24 + swing * 10;
-    } else if (p.comboStep === 0) {
-      bladeAngle = -2.1 + swing * 2.85; handX = 4 + swing * 8; handY = -44 + swing * 18; // 1: Overhead downward
-    } else if (p.comboStep === 1) {
-      bladeAngle = 1.1 - swing * 2.55; handX = 4 + swing * 8; handY = -22 - swing * 16; // 2: Low upward slash
-    } else {
-      bladeAngle = 0.02; handX = 4 + swing * 18; handY = -31; // 3: Straight piercing thrust
-    }
+    if (p.attackDir === 'up') { bladeAngle = -0.3 - swing * 2.3; handX = 6 - swing * 4; handY = -36 - swing * 12; }
+    else if (p.attackDir === 'down') { bladeAngle = 0.2 + swing * 2.3; handX = 6 - swing * 4; handY = -24 + swing * 10; }
+    else if (p.comboStep === 0) { bladeAngle = -2.1 + swing * 2.85; handX = 4 + swing * 8; handY = -44 + swing * 18; }
+    else if (p.comboStep === 1) { bladeAngle = 1.1 - swing * 2.55; handX = 4 + swing * 8; handY = -22 - swing * 16; }
+    else { bladeAngle = 0.02; handX = 4 + swing * 18; handY = -31; }
   }
 
   ctx.strokeStyle = '#24353d'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
@@ -127,37 +119,58 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   ctx.beginPath(); ctx.moveTo(4, -2.2); ctx.lineTo(46, -1.2); ctx.lineTo(50, 0); ctx.lineTo(46, 1.8); ctx.lineTo(4, 2.2); ctx.fill();
   ctx.restore();
 
-  // Unique Visual Trail for Each Attack!
+  // Unique Visual Trail for Each Attack
   if (attacking && t > 0.12) {
     const alpha = Math.max(0, Math.min(1, 1 - Math.abs(t - 0.5) * 1.6));
     ctx.save();
     ctx.fillStyle = p.swordLevel === 0 ? `rgba(225, 140, 85, ${alpha * 0.85})` : `rgba(140, 245, 255, ${alpha * 0.9})`;
     ctx.beginPath();
-
     if (p.attackDir === 'up') {
-      ctx.arc(0, -42, 58, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.arc(0, -34, 42, Math.PI * 1.85, Math.PI * 1.15, true);
+      ctx.arc(0, -42, 58, Math.PI * 1.15, Math.PI * 1.85); ctx.arc(0, -34, 42, Math.PI * 1.85, Math.PI * 1.15, true);
     } else if (p.attackDir === 'down') {
-      ctx.arc(0, -14, 58, Math.PI * 0.15, Math.PI * 0.85);
-      ctx.arc(0, -22, 42, Math.PI * 0.85, Math.PI * 0.15, true);
+      ctx.arc(0, -14, 58, Math.PI * 0.15, Math.PI * 0.85); ctx.arc(0, -22, 42, Math.PI * 0.85, Math.PI * 0.15, true);
     } else if (p.comboStep === 0) {
-      // Attack 1: High downward arc
-      ctx.arc(6, -36, 60, -1.25, 0.45);
-      ctx.arc(12, -30, 44, 0.45, -1.25, true);
+      ctx.arc(6, -36, 60, -1.25, 0.45); ctx.arc(12, -30, 44, 0.45, -1.25, true);
     } else if (p.comboStep === 1) {
-      // Attack 2: Low upward rising arc
-      ctx.arc(6, -26, 60, -0.45, 1.25);
-      ctx.arc(12, -32, 44, 1.25, -0.45, true);
+      ctx.arc(6, -26, 60, -0.45, 1.25); ctx.arc(12, -32, 44, 1.25, -0.45, true);
     } else {
-      // Attack 3: Sharp forward thrust spear-wave!
-      ctx.moveTo(22, -39);
-      ctx.lineTo(86, -31);
-      ctx.lineTo(22, -23);
-      ctx.lineTo(36, -31);
+      ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31);
     }
     ctx.closePath(); ctx.fill();
     ctx.restore();
   }
 
+  ctx.restore();
+}
+
+function _drawDynamicScarf(ctx, p, bob, isDashing) {
+  const speedRatio = Math.min(1, Math.abs(p.vx) / 325); // 0 when idle, 1 when running
+  const fallLift = p.onGround ? 0 : Math.max(-14, Math.min(18, p.vy * 0.025));
+  const neckX = -5;
+  const neckY = (p.isMeditating ? -34 : -44) + bob;
+
+  // Tail target: hangs straight down his back when idle, streams far back in the wind when running!
+  const reachX = isDashing ? -58 : (-8 - speedRatio * 34);
+  const reachY = isDashing ? neckY + 2 : (neckY + 28 - speedRatio * 24 - fallLift);
+  const wave1 = Math.sin(p.animTime * (4 + speedRatio * 12)) * (1.5 + speedRatio * 6);
+  const wave2 = Math.cos(p.animTime * (4 + speedRatio * 12) - 1.1) * (2 + speedRatio * 7);
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  // Shadow/under-tail for depth
+  ctx.strokeStyle = '#8f1d1d';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(neckX, neckY + 2);
+  ctx.bezierCurveTo(neckX + reachX * 0.4, neckY + (reachY - neckY) * 0.3 + wave2, neckX + reachX * 0.75, reachY - wave1, neckX + reachX * 0.92, reachY + 4 + wave2);
+  ctx.stroke();
+
+  // Main bright crimson scarf tail
+  ctx.strokeStyle = '#d63636';
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.moveTo(neckX, neckY);
+  ctx.bezierCurveTo(neckX + reachX * 0.45, neckY + (reachY - neckY) * 0.35 - wave1, neckX + reachX * 0.8, reachY + wave2, neckX + reachX, reachY + wave1);
+  ctx.stroke();
   ctx.restore();
 }
