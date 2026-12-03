@@ -1,12 +1,13 @@
 export class InputHandler {
   constructor(canvas) {
+    this.canvas = canvas || document.getElementById('gameCanvas');
     this.keys = {
       left: false, right: false, up: false, down: false,
       jump: false, attack: false, dash: false, interact: false
     };
     this.justPressed = { jump: false, attack: false, dash: false, interact: false };
     this._bindKeyboard();
-    this._bindMouse(canvas);
+    this._bindMouse();
     this._bindTouch();
   }
 
@@ -40,8 +41,9 @@ export class InputHandler {
     });
   }
 
-  _bindMouse(canvas) {
-    canvas.addEventListener('mousedown', (e) => {
+  _bindMouse() {
+    if (!this.canvas) return;
+    this.canvas.addEventListener('mousedown', (e) => {
       if (e.button === 0) this._setKey('attack', true);
       if (e.button === 2) this._setKey('dash', true);
     });
@@ -49,7 +51,7 @@ export class InputHandler {
       if (e.button === 0) this._setKey('attack', false);
       if (e.button === 2) this._setKey('dash', false);
     });
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   _bindTouch() {
