@@ -143,7 +143,6 @@ function loop(now) {
 
   const { nearStatue, nearSmith } = player.update(dt, input, world);
   enemies.update(dt, player);
-
   const targetCamX = player.x + player.w / 2 - canvas.width * 0.42;
   const targetCamY = player.y + player.h / 2 - canvas.height * 0.58;
   cameraX += (targetCamX - cameraX) * Math.min(1, dt * 8);
