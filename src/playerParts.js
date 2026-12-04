@@ -51,7 +51,7 @@ export function drawMeditation(ctx, p, floatY) {
   ctx.fillStyle = p.abilities.armor ? '#ffd43b' : '#74c0fc';
   ctx.fillRect(1.8, -34.5, 3, 1.5);
 
-  // Stråhat højere oppe så hele ansigtet ses tydeligt
+  // Stråhat løftet over hovedet så ansigtet ses
   ctx.fillStyle = '#3d2b16';
   ctx.beginPath(); ctx.ellipse(0, -38, 22, 2.8, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#7c5d38';
