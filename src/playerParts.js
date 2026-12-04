@@ -31,17 +31,31 @@ export function drawSlashTrail(ctx, p, t) {
 }
 
 export function drawMeditation(ctx, p, floatY) {
-  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, 0, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(0, floatY);
-  ctx.fillStyle = '#141d22'; ctx.beginPath(); ctx.ellipse(0, -6, 19, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1c2830'; ctx.beginPath(); ctx.roundRect(-8, -28, 16, 22, 4); ctx.fill();
-  ctx.fillStyle = '#9e2a2a'; ctx.fillRect(-8, -11, 16, 3.5);
-  // Clearly visible Neck, Head & Hat Rim Shadow during Meditation!
-  ctx.fillStyle = '#cfa986'; ctx.fillRect(-2.5, -31, 5, 4);
-  ctx.fillStyle = '#dfc0a0'; ctx.beginPath(); ctx.arc(0, -34, 5.8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(10, 15, 20, 0.4)'; ctx.beginPath(); ctx.arc(0, -35, 5.8, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = '#3d2b16'; ctx.beginPath(); ctx.ellipse(0, -37, 23, 3, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#7c5d38'; ctx.beginPath(); ctx.moveTo(-24, -37); ctx.quadraticCurveTo(0, -50, 24, -37); ctx.closePath(); ctx.fill();
+
+  // Korslagte ben & krop
+  ctx.fillStyle = '#141d22';
+  ctx.beginPath(); ctx.ellipse(0, -6, 19, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1c2830';
+  ctx.beginPath(); ctx.roundRect(-8, -28, 16, 22, 4); ctx.fill();
+  ctx.fillStyle = '#9e2a2a';
+  ctx.fillRect(-8, -13, 16, 3.5);
+
+  // Synligt hoved + glødende øjne under meditation
+  ctx.fillStyle = '#d4b494';
+  ctx.beginPath(); ctx.arc(0, -34, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(10, 15, 20, 0.45)';
+  ctx.beginPath(); ctx.arc(0, -35, 6.1, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = p.abilities.armor ? '#ffd43b' : '#74c0fc';
+  ctx.fillRect(1.8, -34.5, 3, 1.5);
+
+  // Stråhat højere oppe så hele ansigtet ses tydeligt
+  ctx.fillStyle = '#3d2b16';
+  ctx.beginPath(); ctx.ellipse(0, -38, 22, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#7c5d38';
+  ctx.beginPath(); ctx.moveTo(-23, -38); ctx.quadraticCurveTo(0, -51, 23, -38); ctx.closePath(); ctx.fill();
 }
 
 export function drawScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto) {
