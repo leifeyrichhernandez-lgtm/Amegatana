@@ -1,85 +1,80 @@
-import { drawWorldDecor } from './worldArt.js?v=3';
+import { drawWorld } from './worldArt.js';
 
 export class World {
   constructor() {
     this.platforms = [
-      // Zone 1-3: Entrance, Pillars & Forest Shrine (Larger Dash Scroll Platform)
-      { x: -300, y: 500, w: 1150, h: 450 }, { x: 420, y: 400, w: 180, h: 20 }, { x: 660, y: 310, w: 200, h: 20 },
-      { x: 980, y: 470, w: 540, h: 480 }, { x: 1120, y: 360, w: 170, h: 20 },
-      { x: 1640, y: 430, w: 160, h: 520 }, { x: 1880, y: 350, w: 190, h: 20 },
-      { x: 2150, y: 270, w: 190, h: 20 }, { x: 2440, y: 340, w: 190, h: 20 },
-      { x: 2740, y: 480, w: 920, h: 470 }, { x: 2900, y: 370, w: 200, h: 20 },
-      { x: 3140, y: 270, w: 380, h: 22 }, // Large Dash Scroll Platform
+      // Længere bund-terræn (udvidet til x = 4450)
+      { x: -120, y: 540, w: 920, h: 240, type: 'ground' },
+      { x: 860, y: 510, w: 680, h: 270, type: 'ground' },
+      { x: 1620, y: 540, w: 860, h: 240, type: 'ground' },
+      { x: 2560, y: 520, w: 940, h: 260, type: 'ground' },
+      { x: 3560, y: 540, w: 920, h: 240, type: 'ground' },
 
-      // Zone 4-5: Higher Sky Ascent #1 -> Large Arena for 4-Armed Oni Miniboss!
-      { x: 3760, y: 440, w: 240, h: 20 }, { x: 3960, y: 330, w: 180, h: 20 },
-      { x: 3720, y: 220, w: 180, h: 20 }, { x: 3960, y: 120, w: 200, h: 20 },
-      { x: 4240, y: 150, w: 280, h: 20 }, { x: 4580, y: 260, w: 190, h: 20 },
-      { x: 4160, y: 10, w: 180, h: 22, sky: true }, { x: 3860, y: -110, w: 190, h: 22, sky: true },
-      { x: 4160, y: -230, w: 200, h: 22, sky: true }, { x: 4460, y: -340, w: 210, h: 22, sky: true },
-      { x: 4750, y: -430, w: 520, h: 26, sky: true }, // Large Sky Arena for Jump Scroll + Garmadon-style Boss!
+      // Smedje & lave pagode-tage
+      { x: 380, y: 410, w: 230, h: 24, type: 'roof' },
+      { x: 680, y: 310, w: 220, h: 24, type: 'roof' },
+      { x: 1020, y: 240, w: 240, h: 24, type: 'roof' },
+      { x: 1360, y: 340, w: 220, h: 24, type: 'roof' },
 
-      { x: 4500, y: 480, w: 1850, h: 470 }, { x: 5020, y: 360, w: 240, h: 20 },
-      { x: 5400, y: 280, w: 220, h: 20 }, { x: 5780, y: 360, w: 210, h: 20 },
+      // Stor platform til Shadow Dash Scroll
+      { x: 1660, y: 220, w: 360, h: 26, type: 'roof' },
 
-      // Zone 6-7: Deeper Ravine & Outer Temple Bridge
-      { x: 6480, y: 580, w: 340, h: 370 }, { x: 6960, y: 700, w: 960, h: 320 },
-      { x: 7160, y: 580, w: 180, h: 20 }, { x: 7440, y: 480, w: 180, h: 20 }, { x: 7720, y: 380, w: 200, h: 20 },
-      { x: 8040, y: 460, w: 780, h: 490 }, { x: 8960, y: 420, w: 240, h: 20 }, { x: 9340, y: 340, w: 240, h: 20 },
-      { x: 9720, y: 440, w: 1250, h: 510 }, { x: 10080, y: 330, w: 220, h: 20 }, { x: 10440, y: 250, w: 240, h: 20 },
-      { x: 11100, y: 440, w: 1650, h: 510 },
+      // Højere opstigning mod sky-templet
+      { x: 1320, y: 110, w: 220, h: 24, type: 'roof' },
+      { x: 960, y: -10, w: 240, h: 24, type: 'roof' },
+      { x: 1300, y: -130, w: 240, h: 24, type: 'roof' },
+      { x: 1660, y: -250, w: 250, h: 24, type: 'roof' },
+      { x: 2020, y: -370, w: 260, h: 24, type: 'roof' },
 
-      // Zone 8-9: Tall Wall-Jump Shaft, High Sky Arena #2 (Samurai Boss + Armor!) & Extended Sanctum
-      { x: 12900, y: 420, w: 240, h: 530 }, { x: 13260, y: 60, w: 55, h: 500 },
-      { x: 13060, y: -40, w: 55, h: 360 }, { x: 13260, y: -120, w: 280, h: 180 },
-      { x: 13600, y: -250, w: 200, h: 22, sky: true }, { x: 13280, y: -380, w: 210, h: 22, sky: true },
-      { x: 13620, y: -510, w: 220, h: 22, sky: true }, { x: 13960, y: -620, w: 560, h: 26, sky: true }, // Large Sky Arena for Armor + Classic Samurai Boss!
+      // Stor sky-arena til High Jump Scroll & Lord Kage (Garmadon-miniboss)
+      { x: 2380, y: -480, w: 580, h: 30, type: 'roof' },
+      { x: 3020, y: -340, w: 260, h: 24, type: 'roof' },
+      { x: 3340, y: -190, w: 260, h: 24, type: 'roof' },
 
-      { x: 13700, y: 120, w: 260, h: 20 }, { x: 14100, y: 260, w: 280, h: 20 },
-      { x: 14540, y: 480, w: 3400, h: 470 }, { x: 15100, y: 360, w: 260, h: 20 },
-      { x: 15560, y: 260, w: 260, h: 20 }, { x: 16020, y: 320, w: 280, h: 20 },
-      { x: 16500, y: 240, w: 280, h: 20 }
+      // Østlige højdedrag & stor arena til Armor Scroll & Kenshi (Samurai-miniboss)
+      { x: 2740, y: 360, w: 240, h: 24, type: 'roof' },
+      { x: 3080, y: 220, w: 260, h: 24, type: 'roof' },
+      { x: 3440, y: 110, w: 260, h: 24, type: 'roof' },
+      { x: 3780, y: 240, w: 640, h: 32, type: 'roof' },
+
+      // Klatrevægge
+      { x: 1580, y: 240, w: 36, h: 300, type: 'wall' },
+      { x: 2520, y: 240, w: 36, h: 280, type: 'wall' },
+      { x: 3740, y: 40, w: 36, h: 230, type: 'wall' },
+    ];
+
+    this.bambooWalls = [
+      { x: 1220, y: 390, w: 28, h: 120, hp: 3, maxHp: 3, shake: 0 },
+      { x: 2450, y: 390, w: 28, h: 150, hp: 3, maxHp: 3, shake: 0 },
+      { x: 3530, y: 390, w: 28, h: 150, hp: 4, maxHp: 4, shake: 0 },
     ];
 
     this.statues = [
-      { x: 250, y: 500, glow: 0 }, { x: 3440, y: 480, glow: 0 }, { x: 4640, y: 480, glow: 0 },
-      { x: 8160, y: 460, glow: 0 }, { x: 11260, y: 440, glow: 0 }, { x: 14700, y: 480, glow: 0 }
+      { x: 150, y: 540, glow: 0 },
+      { x: 1740, y: 540, glow: 0 },
+      { x: 2460, y: -480, glow: 0 },
+      { x: 3640, y: 540, glow: 0 },
     ];
 
-    this.toriiGates = [
-      { x: 40, y: 500 }, { x: 2800, y: 480 }, { x: 4560, y: 480 },
-      { x: 7040, y: 700 }, { x: 9800, y: 440 }, { x: 14620, y: 480 }
-    ];
-
-    this.lanterns = [
-      { x: 140, y: 430 }, { x: 1050, y: 400 }, { x: 2880, y: 410 },
-      { x: 4720, y: 410 }, { x: 9880, y: 370 }, { x: 14800, y: 410 }, { x: 17350, y: 410 }
-    ];
+    this.blacksmith = { x: 470, y: 540 };
 
     this.scrolls = [
-      { x: 155, y: 500, ability: 'lore', title: 'Scroll of the Amegatana', collected: false },
-      { x: 3330, y: 270, ability: 'dash', title: 'Shadow Step (Dash)', collected: false },
-      { x: 5150, y: -430, ability: 'highJump', title: 'Wind Strider (+50% Jump Height)', collected: false },
-      { x: 14400, y: -620, ability: 'armor', title: 'Sacred Dragon Armor (+1 Max HP)', collected: false }
+      { x: 260, y: 515, ability: 'lore', title: 'Legend of the Amegatana' },
+      { x: 1850, y: 195, ability: 'dash', title: 'Shadow Dash Scroll', collected: false },
+      { x: 2870, y: -505, ability: 'highJump', title: 'Dragon Leap Scroll', collected: false },
+      { x: 4320, y: 215, ability: 'armor', title: 'Imperial Dragon Armor', collected: false },
     ];
 
-    this.bambooWalls = [{ x: 17120, y: 320, w: 46, h: 160, hp: 3, shake: 0 }];
-    this.blacksmith = { x: 17520, y: 480 };
     this.chests = [
-      { x: 750, y: 310, amount: 15, opened: false }, { x: 4360, y: 150, amount: 25, opened: false },
-      { x: 10540, y: 250, amount: 25, opened: false }, { x: 15680, y: 260, amount: 30, opened: false }
+      { x: 770, y: 286, amount: 30, opened: false },
+      { x: 1265, y: 486, amount: 45, opened: false },
+      { x: 1710, y: -274, amount: 60, opened: false },
+      { x: 3180, y: 196, amount: 75, opened: false },
+      { x: 4320, y: 516, amount: 90, opened: false },
     ];
-
-    this.bambooLayers = [this._generateBamboo(255, 0.25, '#0b161a', 18), this._generateBamboo(215, 0.5, '#112328', 26)];
   }
 
-  _generateBamboo(count, parallax, color, width) {
-    const stalks = [];
-    for (let i = 0; i < count; i++) stalks.push({ x: -400 + i * 115 + (i % 3) * 25, w: width + (i % 2) * 6 });
-    return { parallax, color, stalks };
-  }
-
-  draw(ctx, cameraX, cameraY, viewW, viewH, time, forgeAnim = 0) {
-    drawWorldDecor(ctx, this, cameraX, cameraY, viewW, viewH, time, forgeAnim);
+  draw(ctx, cameraX, cameraY, width, height, animTime) {
+    drawWorld(ctx, this, cameraX, cameraY, width, height, animTime);
   }
 }
