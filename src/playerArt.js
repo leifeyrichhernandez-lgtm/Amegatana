@@ -132,7 +132,10 @@ function drawPeakScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto) {
     const ratio = i / segments;
     const wave = Math.sin(p.animTime * freq - i * 0.78) * ampBase * ratio;
     const gravitySag = (1 - Math.min(1, speedRatio)) * (ratio * ratio) * 14;
-    pts.push({ x: pts[0].x + ux * (segLen * i) + px * wave, y: pts[0].y + uy * (segLen * i) + py * wave + gravitySag });
+    pts.push({
+      x: pts[0].x + ux * (segLen * i) + px * wave,
+      y: pts[0].y + uy * (segLen * i) + py * wave + gravitySag,
+    });
   }
 
   ctx.save();
@@ -262,6 +265,3 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   ctx.save();
   ctx.translate(0, -26 + bob);
-  let lean = isWallSliding ? -0.16 : (isDashing ? 0.68 : (isNaruto ? 0.54 : (attacking ? (p.comboStep === 2 ? 0.32 : -0.1 + swing * 0.36) : speedRatio * 0.16 + Math.sin(p.animTime * 2.5) * 0.02)));
-    lean = Math.max(-0.8, Math.min(0.8, lean));
-  ctx.rotate(lean);
