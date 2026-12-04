@@ -1,79 +1,63 @@
 export class InputHandler {
   constructor(canvas) {
-    this.canvas = canvas || document.getElementById('gameCanvas');
-    this.keys = {
-      left: false, right: false, up: false, down: false,
-      jump: false, attack: false, dash: false, interact: false
-    };
+    this.keys = { left: false, right: false, up: false, down: false, jump: false, attack: false, dash: false, interact: false };
     this.justPressed = { jump: false, attack: false, dash: false, interact: false };
-    this._bindKeyboard();
-    this._bindMouse();
-    this._bindTouch();
-  }
-
-  _setKey(action, isDown) {
-    if (isDown && !this.keys[action]) {
-      if (action in this.justPressed) this.justPressed[action] = true;
-    }
-    this.keys[action] = isDown;
-  }
-
-  _bindKeyboard() {
-    const map = {
-      KeyA: 'left', ArrowLeft: 'left',
-      KeyD: 'right', ArrowRight: 'right',
-      KeyW: 'up', ArrowUp: 'up',
-      KeyS: 'down', ArrowDown: 'down',
-      Space: 'jump',
-      KeyJ: 'attack',
-      KeyK: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
-      KeyE: 'interact'
-    };
 
     window.addEventListener('keydown', (e) => {
-      if (map[e.code]) this._setKey(map[e.code], true);
-      if (e.code === 'KeyW' || e.code === 'ArrowUp') this._setKey('jump', true);
+      const k = e.key.toLowerCase();
+      if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+      if (k === 'a' || k === 'arrowleft') this.keys.left = true;
+      if (k === 'd' || k === 'arrowright') this.keys.right = true;
+      if (k === 'w' || k === 'arrowup') {
+        this.keys.up = true;
+        if (!this.keys.jump) this.justPressed.jump = true;
+        this.keys.jump = true;
+      }
+      if (k === ' ') {
+        if (!this.keys.jump) this.justPressed.jump = true;
+        this.keys.jump = true;
+      }
+      if (k === 's' || k === 'arrowdown') this.keys.down = true;
+      if (k === 'j' || k === 'z') {
+        if (!this.keys.attack) this.justPressed.attack = true;
+        this.keys.attack = true;
+      }
+      if (k === 'shift' || k === 'k' || k === 'x') {
+        if (!this.keys.dash) this.justPressed.dash = true;
+        this.keys.dash = true;
+      }
+      if (k === 'e' || k === 'f') {
+        if (!this.keys.interact) this.justPressed.interact = true;
+        this.keys.interact = true;
+      }
     });
 
     window.addEventListener('keyup', (e) => {
-      if (map[e.code]) this._setKey(map[e.code], false);
-      if (e.code === 'KeyW' || e.code === 'ArrowUp') this._setKey('jump', false);
+      const k = e.key.toLowerCase();
+      if (k === 'a' || k === 'arrowleft') this.keys.left = false;
+      if (k === 'd' || k === 'arrowright') this.keys.right = false;
+      if (k === 'w' || k === 'arrowup') { this.keys.up = false; this.keys.jump = false; }
+      if (k === ' ') this.keys.jump = false;
+      if (k === 's' || k === 'arrowdown') this.keys.down = false;
+      if (k === 'j' || k === 'z') this.keys.attack = false;
+      if (k === 'shift' || k === 'k' || k === 'x') this.keys.dash = false;
+      if (k === 'e' || k === 'f') this.keys.interact = false;
     });
+
+    if (canvas) {
+      canvas.addEventListener('mousedown', (e) => {
+        if (e.button === 0) { this.justPressed.attack = true; this.keys.attack = true; }
+        if (e.button === 2) { this.justPressed.dash = true; this.keys.dash = true; }
+      });
+      canvas.addEventListener('mouseup', (e) => {
+        if (e.button === 0) this.keys.attack = false;
+        if (e.button === 2) this.keys.dash = false;
+      });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
   }
 
-  _bindMouse() {
-    if (!this.canvas) return;
-    this.canvas.addEventListener('mousedown', (e) => {
-      if (e.button === 0) this._setKey('attack', true);
-      if (e.button === 2) this._setKey('dash', true);
-    });
-    window.addEventListener('mouseup', (e) => {
-      if (e.button === 0) this._setKey('attack', false);
-      if (e.button === 2) this._setKey('dash', false);
-    });
-    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  }
-
-  _bindTouch() {
-    const buttons = [
-      ['btn-left', 'left'], ['btn-right', 'right'],
-      ['btn-jump', 'jump'], ['btn-attack', 'attack'],
-      ['btn-dash', 'dash'], ['btn-interact', 'interact']
-    ];
-
-    buttons.forEach(([id, action]) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const start = (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add('active'); this._setKey(action, true); };
-      const end = (e) => { e.preventDefault(); e.stopPropagation(); el.classList.remove('active'); this._setKey(action, false); };
-      el.addEventListener('touchstart', start, { passive: false });
-      el.addEventListener('touchend', end);
-      el.addEventListener('mousedown', start);
-      el.addEventListener('mouseup', end);
-    });
-  }
-
-  clearFrame() {
+  endFrame() {
     this.justPressed.jump = false;
     this.justPressed.attack = false;
     this.justPressed.dash = false;
