@@ -1,4 +1,4 @@
-import { drawSamurai } from './playerArt.js?v=5';
+import { drawSamurai } from './playerArt.js?v=6';
 import { sfx } from './audio.js';
 
 export class Player {
@@ -7,7 +7,7 @@ export class Player {
     this.x = x; this.y = y; this.w = 28; this.h = 58;
     this.vx = 0; this.vy = 0; this.facing = 1;
     this.onGround = false; this.onWall = 0; this.wallJumpLock = 0;
-    this.runTime = 0; this.isNarutoRunning = false;
+    this.runTime = 0; this.isNarutoRunning = false; this.landSquash = 0;
 
     this.maxHp = 5; this.hp = 5; this.invulnTimer = 0;
     this.swordLevel = 0;
@@ -62,6 +62,7 @@ export class Player {
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
     if (this.shakeTimer > 0) this.shakeTimer -= dt;
     if (this.bannerTimer > 0) this.bannerTimer -= dt;
+    if (this.landSquash > 0) this.landSquash = Math.max(0, this.landSquash - dt * 5);
 
     this.afterimages.forEach((a) => (a.alpha -= dt * 3.8));
     this.afterimages = this.afterimages.filter((a) => a.alpha > 0);
@@ -123,12 +124,12 @@ export class Player {
       if (this.wallJumpLock <= 0) {
         const movingDir = input.keys.left ? -1 : (input.keys.right ? 1 : 0);
         if (movingDir !== 0 && movingDir === this.facing && this.attackTimer <= 0) this.runTime += dt;
-        else if (movingDir === 0) this.runTime = 0;
+        else if (movingDir === 0) this.runTime = Math.max(0, this.runTime - dt * 4);
         else { this.facing = movingDir; this.runTime = 0; }
 
-        this.isNarutoRunning = this.runTime >= 3.0;
-        const speed = this.isNarutoRunning ? 430 : 300;
-        this.vx = movingDir * speed;
+        this.isNarutoRunning = this.runTime >= 2.0; // 2 seconds until Naruto Sprint!
+        const targetVx = movingDir * (this.isNarutoRunning ? 435 : 300);
+        this.vx += (targetVx - this.vx) * Math.min(1, dt * 18); // Smooth acceleration flow!
       }
       if (input.justPressed.jump) {
         if (this.onGround) { this.vy = jumpPower; this.onGround = false; sfx.play('jump'); }
@@ -172,11 +173,13 @@ export class Player {
         else if (this.vx < 0 && this.x < p.x + p.w && this.x + this.w > p.x + p.w) { this.x = p.x + p.w; this.onWall = -1; }
       }
     }
+    const wasAirborne = !this.onGround;
     this.y += this.vy * dt; this.onGround = false;
     for (const p of world.platforms) {
       if (this.vy >= 0 && this.x + this.w > p.x && this.x < p.x + p.w) {
         if (this.y + this.h >= p.y && this.y + this.h - this.vy * dt <= p.y + 14) {
           this.y = p.y - this.h; this.vy = 0; this.onGround = true; this.onWall = 0;
+          if (wasAirborne) this.landSquash = 1; // Soft landing knee flex!
         }
       }
     }
