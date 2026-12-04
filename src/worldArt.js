@@ -1,5 +1,125 @@
+function drawBlacksmith(ctx, smX, smY, animTime) {
+  ctx.save();
+  // Træbygning & pagode-tag over smedjen
+  ctx.fillStyle = '#261c16';
+  ctx.fillRect(smX - 58, smY - 96, 8, 96);
+  ctx.fillRect(smX + 50, smY - 96, 8, 96);
+  ctx.fillStyle = '#3b281e';
+  ctx.fillRect(smX - 56, smY - 98, 112, 8);
+  ctx.fillStyle = '#5c2415';
+  ctx.beginPath();
+  ctx.moveTo(smX - 70, smY - 98);
+  ctx.lineTo(smX - 48, smY - 114);
+  ctx.lineTo(smX + 48, smY - 114);
+  ctx.lineTo(smX + 70, smY - 98);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#d4af57';
+  ctx.fillRect(smX - 66, smY - 100, 132, 2.5);
+
+  // Sten-esse med glødende kul & skorsten
+  ctx.fillStyle = '#343a40';
+  ctx.beginPath();
+  ctx.roundRect(smX - 48, smY - 42, 42, 42, 4);
+  ctx.fill();
+  ctx.fillStyle = '#212529';
+  ctx.fillRect(smX - 40, smY - 98, 18, 56);
+
+  const firePulse = 0.8 + Math.sin(animTime * 14) * 0.2;
+  const fireGlow = ctx.createRadialGradient(smX - 27, smY - 24, 3, smX - 27, smY - 24, 36 * firePulse);
+  fireGlow.addColorStop(0, 'rgba(255, 220, 100, 0.95)');
+  fireGlow.addColorStop(0.5, 'rgba(255, 90, 20, 0.6)');
+  fireGlow.addColorStop(1, 'rgba(255, 50, 0, 0)');
+  ctx.fillStyle = fireGlow;
+  ctx.beginPath();
+  ctx.arc(smX - 27, smY - 24, 36 * firePulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ff922b';
+  ctx.beginPath();
+  ctx.arc(smX - 27, smY - 22, 10, Math.PI, 0);
+  ctx.fill();
+
+  // Træstub & jernambolt
+  ctx.fillStyle = '#4a3222';
+  ctx.fillRect(smX + 24, smY - 18, 18, 18);
+  ctx.fillStyle = '#495057';
+  ctx.beginPath();
+  ctx.moveTo(smX + 18, smY - 24);
+  ctx.lineTo(smX + 48, smY - 24);
+  ctx.lineTo(smX + 42, smY - 18);
+  ctx.lineTo(smX + 24, smY - 18);
+  ctx.closePath();
+  ctx.fill();
+
+  // Smeden selv (i indigo samue-dragt, læderforklæde, hachimaki-pandebånd og skæg)
+  const hammerCycle = (animTime * 3.2) % 1;
+  const strike = hammerCycle > 0.72;
+  const armAngle = strike ? 0.35 : -0.95 + Math.sin(hammerCycle * Math.PI) * 0.3;
+
+  // Ben & træsandaler (geta)
+  ctx.fillStyle = '#18222f';
+  ctx.fillRect(smX + 1, smY - 24, 6, 22);
+  ctx.fillRect(smX + 9, smY - 24, 6, 22);
+  ctx.fillStyle = '#6f4e37';
+  ctx.fillRect(smX, smY - 3, 8, 3);
+  ctx.fillRect(smX + 8, smY - 3, 8, 3);
+
+  // Overkrop + læderforklæde
+  ctx.fillStyle = '#1d3557';
+  ctx.beginPath();
+  ctx.roundRect(smX - 2, smY - 48, 19, 26, 4);
+  ctx.fill();
+  ctx.fillStyle = '#5c3a21';
+  ctx.fillRect(smX + 2, smY - 42, 14, 22);
+
+  // Hoved, skæg & hvidt hachimaki-pandebånd
+  ctx.fillStyle = '#d4a373';
+  ctx.beginPath();
+  ctx.arc(smX + 8, smY - 56, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#adb5bd';
+  ctx.beginPath();
+  ctx.arc(smX + 9, smY - 53, 6.5, 0.1, Math.PI - 0.1);
+  ctx.fill();
+  ctx.fillStyle = '#f8f9fa';
+  ctx.fillRect(smX + 1, smY - 60, 14, 3);
+  ctx.beginPath();
+  ctx.moveTo(smX + 1, smY - 59);
+  ctx.lineTo(smX - 6, smY - 55);
+  ctx.lineTo(smX - 4, smY - 62);
+  ctx.strokeStyle = '#f8f9fa';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Smedens arm med hammer + glødende klinge på ambolten
+  ctx.fillStyle = '#ff922b';
+  ctx.fillRect(smX + 20, smY - 26, 18, 2.5);
+
+  ctx.save();
+  ctx.translate(smX + 12, smY - 44);
+  ctx.rotate(armAngle);
+  ctx.fillStyle = '#d4a373';
+  ctx.fillRect(0, -2.5, 14, 5);
+  ctx.fillStyle = '#5c4033';
+  ctx.fillRect(12, -12, 3, 18);
+  ctx.fillStyle = '#adb5bd';
+  ctx.fillRect(8, -15, 11, 6);
+  ctx.restore();
+
+  // Gnister når hammeren rammer ambolten
+  if (strike) {
+    ctx.fillStyle = '#ffd43b';
+    for (let i = 0; i < 5; i++) {
+      const spX = smX + 28 + Math.cos(i * 1.3 + animTime * 30) * 14;
+      const spY = smY - 27 - Math.abs(Math.sin(i * 2.1 + animTime * 30)) * 16;
+      ctx.fillRect(spX, spY, 2.5, 2.5);
+    }
+  }
+  ctx.restore();
+}
+
 export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime) {
-  // Baggrundshimlen (skifter stemning jo højere du klatrer)
   const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
   skyGrad.addColorStop(0, '#0a111a');
   skyGrad.addColorStop(0.55, '#162432');
@@ -7,7 +127,7 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Måne i baggrunden
+  // Måne
   ctx.save();
   const moonX = width * 0.78 - cameraX * 0.03;
   const moonY = height * 0.22 - cameraY * 0.03;
@@ -24,7 +144,7 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
   ctx.fill();
   ctx.restore();
 
-  // Fjerne bjerge (parallax)
+  // Bjerge
   ctx.fillStyle = '#111b26';
   for (let i = -1; i < 8; i++) {
     const mx = i * 420 - (cameraX * 0.15) % 420;
@@ -37,7 +157,7 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     ctx.fill();
   }
 
-  // Platforme (jord, pagode-tage og klatrevægge)
+  // Platforme
   for (const p of world.platforms) {
     const px = p.x - cameraX;
     const py = p.y - cameraY;
@@ -54,7 +174,6 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
       ctx.strokeStyle = '#3b4652';
       ctx.strokeRect(px, py, p.w, p.h);
     } else {
-      // Japansk pagode-tag
       ctx.fillStyle = '#2c1e18';
       ctx.fillRect(px + 8, py + 6, p.w - 16, p.h - 6);
       ctx.fillStyle = '#7c2d12';
@@ -70,7 +189,7 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     }
   }
 
-  // Bambusvægge der kan hugges ned
+  // Bambusvægge
   for (const bw of world.bambooWalls) {
     if (bw.hp <= 0) continue;
     const bx = bw.x - cameraX + (bw.shake > 0 ? Math.sin(animTime * 60) * 4 : 0);
@@ -85,7 +204,7 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     }
   }
 
-  // Buddha-statuer (Save & Meditation)
+  // Buddha-statuer
   for (const s of world.statues) {
     const sx = s.x - cameraX;
     const sy = s.y - cameraY;
@@ -111,26 +230,10 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     ctx.fill();
   }
 
-  // Master Blacksmith (Smedjen)
-  const smX = world.blacksmith.x - cameraX;
-  const smY = world.blacksmith.y - cameraY;
-  ctx.fillStyle = '#2b211b';
-  ctx.fillRect(smX - 36, smY - 64, 72, 64);
-  ctx.fillStyle = '#e8590c';
-  ctx.beginPath();
-  ctx.arc(smX - 16, smY - 16, 10 + Math.sin(animTime * 10) * 2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#343a40';
-  ctx.fillRect(smX + 8, smY - 16, 20, 16);
-  // Smeden selv
-  ctx.fillStyle = '#5c3a21';
-  ctx.fillRect(smX - 8, smY - 46, 16, 30);
-  ctx.fillStyle = '#d4b494';
-  ctx.beginPath();
-  ctx.arc(smX, smY - 53, 6, 0, Math.PI * 2);
-  ctx.fill();
+  // Smeden & hans smedje
+  drawBlacksmith(ctx, world.blacksmith.x - cameraX, world.blacksmith.y - cameraY, animTime);
 
-  // Skriftruller (Scrolls)
+  // Skriftruller
   for (const sc of world.scrolls) {
     if (sc.collected) continue;
     const scX = sc.x - cameraX;
@@ -161,3 +264,4 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     ctx.strokeRect(cx - 14, cy - 18, 28, 18);
   }
 }
+
