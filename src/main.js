@@ -10,6 +10,7 @@ const ctx = canvas.getContext('2d', { alpha: false });
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+  ctx.imageSmoothingEnabled = false;
 }
 window.addEventListener('resize', resize);
 resize();
@@ -22,6 +23,7 @@ const enemies = new EnemyManager();
 let cameraX = 0;
 let cameraY = 0;
 let lastTime = performance.now();
+let fps = 60;
 
 function drawLanterns(ctx, player, t) {
   const lowHp = player.hp === 1;
@@ -41,7 +43,7 @@ function drawLanterns(ctx, player, t) {
     ctx.stroke();
 
     if (lit) {
-      ctx.fillStyle = lowHp ? 'rgba(255, 60, 60, 0.22)' : 'rgba(255, 225, 100, 0.22)';
+      ctx.fillStyle = lowHp ? 'rgba(255, 60, 60, 0.24)' : 'rgba(255, 225, 100, 0.24)';
       ctx.beginPath();
       ctx.arc(lx, ly, lowHp ? 21 : 18, 0, Math.PI * 2);
       ctx.fill();
@@ -68,7 +70,6 @@ function drawLanterns(ctx, player, t) {
 }
 
 function drawHUD(nearStatue, nearSmith) {
-  ctx.save();
   drawLanterns(ctx, player, player.animTime);
 
   ctx.fillStyle = '#f1f3f5';
@@ -131,29 +132,27 @@ function drawHUD(nearStatue, nearSmith) {
     ctx.fillText('Gather Sword Fragments and seek the Master Blacksmith.', canvas.width / 2, canvas.height - 85);
     ctx.fillText('Meditate before Buddha Statues to restore spirit & bind your soul.', canvas.width / 2, canvas.height - 65);
   }
-
-  ctx.restore();
 }
 
 function loop(now) {
-  const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+  const rawDt = (now - lastTime) / 1000;
   lastTime = now;
-
-  if (Object.values(input.justPressed).some(Boolean)) sfx.unlock();
+  const dt = Math.min(0.033, Math.max(0.001, rawDt));
 
   const { nearStatue, nearSmith } = player.update(dt, input, world);
   enemies.update(dt, player);
+
   const targetCamX = player.x + player.w / 2 - canvas.width * 0.42;
   const targetCamY = player.y + player.h / 2 - canvas.height * 0.58;
   cameraX += (targetCamX - cameraX) * Math.min(1, dt * 8);
   cameraY += (targetCamY - cameraY) * Math.min(1, dt * 8);
 
-  const shakeX = player.shakeTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
-  const shakeY = player.shakeTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
+  const camX = Math.round(cameraX);
+  const camY = Math.round(cameraY);
 
-  world.draw(ctx, cameraX + shakeX, cameraY + shakeY, canvas.width, canvas.height, player.animTime);
-  enemies.draw(ctx, cameraX + shakeX, cameraY + shakeY, player);
-  player.draw(ctx, cameraX + shakeX, cameraY + shakeY);
+  world.draw(ctx, camX, camY, canvas.width, canvas.height, player.animTime);
+  enemies.draw(ctx, camX, camY, player);
+  player.draw(ctx, camX, camY);
   drawHUD(nearStatue, nearSmith);
 
   input.endFrame();
