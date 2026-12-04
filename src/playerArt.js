@@ -263,3 +263,4 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   ctx.save();
   ctx.translate(0, -26 + bob);
   const lean = isWallSliding ? -0.16 : (isDashing ? 0.68 : (isNaruto ? 0.54 : (attacking ? (p.comboStep === 2 ? 0.32 : -0.1 + swing * 0.36) : speedRatio * 0.16 + Math.sin(p.animTime * 2.5) * 0.02)));
+}
