@@ -5,7 +5,7 @@ import { EnemyManager } from './enemies.js';
 import { sfx } from './audio.js';
 
 const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false });
 
 function resize() {
   canvas.width = window.innerWidth;
@@ -23,8 +23,7 @@ let cameraX = 0;
 let cameraY = 0;
 let lastTime = performance.now();
 
-function drawLanterns(ctx, player) {
-  const t = performance.now() * 0.001;
+function drawLanterns(ctx, player, t) {
   const lowHp = player.hp === 1;
 
   for (let i = 0; i < player.maxHp; i++) {
@@ -42,12 +41,9 @@ function drawLanterns(ctx, player) {
     ctx.stroke();
 
     if (lit) {
-      const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, lowHp ? 24 : 20);
-      glow.addColorStop(0, lowHp ? 'rgba(255, 60, 60, 0.85)' : 'rgba(255, 225, 100, 0.8)');
-      glow.addColorStop(1, 'rgba(255, 180, 0, 0)');
-      ctx.fillStyle = glow;
+      ctx.fillStyle = lowHp ? 'rgba(255, 60, 60, 0.22)' : 'rgba(255, 225, 100, 0.22)';
       ctx.beginPath();
-      ctx.arc(lx, ly, lowHp ? 24 : 20, 0, Math.PI * 2);
+      ctx.arc(lx, ly, lowHp ? 21 : 18, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -73,7 +69,7 @@ function drawLanterns(ctx, player) {
 
 function drawHUD(nearStatue, nearSmith) {
   ctx.save();
-  drawLanterns(ctx, player);
+  drawLanterns(ctx, player, player.animTime);
 
   ctx.fillStyle = '#f1f3f5';
   ctx.font = 'bold 14px Georgia, serif';
@@ -140,7 +136,7 @@ function drawHUD(nearStatue, nearSmith) {
 }
 
 function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
   lastTime = now;
 
   if (Object.values(input.justPressed).some(Boolean)) sfx.unlock();
@@ -156,7 +152,6 @@ function loop(now) {
   const shakeX = player.shakeTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
   const shakeY = player.shakeTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
   world.draw(ctx, cameraX + shakeX, cameraY + shakeY, canvas.width, canvas.height, player.animTime);
   enemies.draw(ctx, cameraX + shakeX, cameraY + shakeY, player);
   player.draw(ctx, cameraX + shakeX, cameraY + shakeY);
