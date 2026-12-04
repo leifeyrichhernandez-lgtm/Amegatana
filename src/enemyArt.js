@@ -18,15 +18,24 @@ function drawHumanoidLegs(ctx, anim, col1, col2, scale = 1) {
 }
 
 function drawSwordBlade(ctx, len, color, glowColor) {
-  ctx.save();
   ctx.fillStyle = '#1a1d20';
   ctx.fillRect(0, -1.8, 11, 3.6);
   ctx.fillStyle = '#d4af57';
   ctx.fillRect(10, -4.5, 2.5, 9);
+
   if (glowColor) {
-    ctx.shadowColor = glowColor;
-    ctx.shadowBlur = 10;
+    ctx.fillStyle = glowColor;
+    ctx.globalAlpha = 0.28;
+    ctx.beginPath();
+    ctx.moveTo(12, -4.5);
+    ctx.lineTo(15 + len, -3);
+    ctx.lineTo(19 + len, 0.5);
+    ctx.lineTo(12, 4.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
   }
+
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(12.5, -2);
@@ -35,12 +44,13 @@ function drawSwordBlade(ctx, len, color, glowColor) {
   ctx.lineTo(12.5, 2);
   ctx.closePath();
   ctx.fill();
-  ctx.restore();
 }
 
 export function drawNinja(ctx, e, cx, cy) {
+  // Spring over hvis fjenden er langt uden for skærmen
+  if (cx < -160 || cx > ctx.canvas.width + 160 || cy < -160 || cy > ctx.canvas.height + 160) return;
+
   ctx.save();
-  // Skygge under fødderne
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
   ctx.ellipse(cx, cy, e.w * 0.48, 4, 0, 0, Math.PI * 2);
@@ -50,19 +60,14 @@ export function drawNinja(ctx, e, cx, cy) {
   ctx.scale(e.facing, 1);
   const flash = e.hurtTimer > 0;
 
-  // 1. MINIBOSS: LORD KAGE (Lord Garmadon inspiration - 4 arme, horn-hjelm, lilla/røde energiklinger)
   if (e.type === 'garmadon') {
-    const aura = ctx.createRadialGradient(0, -40, 8, 0, -40, 54);
-    aura.addColorStop(0, 'rgba(130, 50, 230, 0.35)');
-    aura.addColorStop(1, 'rgba(20, 0, 40, 0)');
-    ctx.fillStyle = aura;
+    ctx.fillStyle = 'rgba(130, 50, 230, 0.14)';
     ctx.beginPath();
-    ctx.arc(0, -40, 54, 0, Math.PI * 2);
+    ctx.arc(0, -40, 48, 0, Math.PI * 2);
     ctx.fill();
 
     drawHumanoidLegs(ctx, e.anim, '#161124', '#0d0a17', 1.2);
 
-    // Flammende lilla kappe
     ctx.fillStyle = '#241442';
     ctx.beginPath();
     ctx.moveTo(-8, -56);
@@ -71,7 +76,6 @@ export function drawNinja(ctx, e, cx, cy) {
     ctx.closePath();
     ctx.fill();
 
-    // Sort/lilla pansret overkrop & brystplade
     ctx.fillStyle = flash ? '#ffffff' : '#141020';
     ctx.beginPath();
     ctx.roundRect(-13, -58, 26, 32, 5);
@@ -81,7 +85,6 @@ export function drawNinja(ctx, e, cx, cy) {
     ctx.strokeRect(-11, -55, 22, 13);
     ctx.strokeRect(-11, -39, 22, 10);
 
-    // Hoved, rødglødende øjne & Kabuto-hornhjelm
     ctx.fillStyle = '#09070f';
     ctx.beginPath();
     ctx.arc(0, -66, 8.5, 0, Math.PI * 2);
@@ -104,7 +107,6 @@ export function drawNinja(ctx, e, cx, cy) {
     ctx.lineTo(16, -93);
     ctx.stroke();
 
-    // 4 arme med 4 sværd!
     const atk = e.state === 'attack';
     const wind = e.state === 'windup';
     const arms = [
@@ -113,7 +115,8 @@ export function drawNinja(ctx, e, cx, cy) {
       { x: -3, y: -38, a: atk ? 0.32 : (wind ? -1.2 : -0.25), col: '#d0bfff', glow: '#9775fa' },
       { x: 6, y: -36, a: atk ? 0.02 : (wind ? -1.6 : -0.7), col: '#ffc9c9', glow: '#ff6b6b' },
     ];
-    arms.forEach((arm) => {
+    for (let i = 0; i < arms.length; i++) {
+      const arm = arms[i];
       ctx.save();
       ctx.translate(arm.x, arm.y);
       ctx.rotate(arm.a);
@@ -124,7 +127,7 @@ export function drawNinja(ctx, e, cx, cy) {
       ctx.translate(14, 0);
       drawSwordBlade(ctx, 42, arm.col, arm.glow);
       ctx.restore();
-    });
+    }
 
     if (atk) {
       ctx.fillStyle = 'rgba(177, 151, 252, 0.35)';
@@ -138,11 +141,9 @@ export function drawNinja(ctx, e, cx, cy) {
     return;
   }
 
-  // 2. MINIBOSS: KENSHI (Klassisk rustnings-samurai med O-yoroi & gylden månesegl)
   if (e.type === 'samuraiBoss') {
     drawHumanoidLegs(ctx, e.anim, '#2b1212', '#1a0b0b', 1.18);
 
-    // Rød/sort kappe
     ctx.fillStyle = '#380c0c';
     ctx.beginPath();
     ctx.moveTo(-8, -56);
@@ -151,7 +152,6 @@ export function drawNinja(ctx, e, cx, cy) {
     ctx.closePath();
     ctx.fill();
 
-    // O-yoroi rustning med gyldne lameller
     ctx.fillStyle = flash ? '#ffffff' : '#8c1d1d';
     ctx.beginPath();
     ctx.roundRect(-12, -57, 24, 31, 4);
@@ -165,12 +165,10 @@ export function drawNinja(ctx, e, cx, cy) {
       ctx.stroke();
     }
 
-    // Skulderplader (Sode)
     ctx.fillStyle = '#6b1414';
     ctx.fillRect(-16, -56, 8, 17);
     ctx.strokeRect(-16, -56, 8, 17);
 
-    // Ansigt med rød dæmonmaske (Menpo) & Kabuto-hjelm med månesegl
     ctx.fillStyle = '#d4a373';
     ctx.beginPath();
     ctx.arc(0, -65, 7.5, 0, Math.PI * 2);
@@ -192,7 +190,6 @@ export function drawNinja(ctx, e, cx, cy) {
     ctx.arc(3, -78, 9, 0.25, Math.PI - 0.25);
     ctx.stroke();
 
-    // Arm & Katana
     const swAngle = e.state === 'attack' ? 0.05 : (e.state === 'windup' ? -2.2 : -0.75);
     ctx.save();
     ctx.translate(4, -46);
@@ -217,11 +214,9 @@ export function drawNinja(ctx, e, cx, cy) {
     return;
   }
 
-  // 3. ALMINDELIGE FJENDER (Bandit & Ashigaru Guard med rigtige lemmer, kappe og katana)
   const isGuard = e.type === 'guard';
   drawHumanoidLegs(ctx, e.anim, isGuard ? '#2b1616' : '#1b2229', '#11161b', 1.0);
 
-  // Kappe / tørklæde
   ctx.fillStyle = isGuard ? '#7a1c1c' : '#343a40';
   ctx.beginPath();
   ctx.moveTo(-5, -45);
@@ -230,7 +225,6 @@ export function drawNinja(ctx, e, cx, cy) {
   ctx.closePath();
   ctx.fill();
 
-  // Overkrop
   ctx.fillStyle = flash ? '#ffffff' : (isGuard ? '#5c1a1a' : '#263038');
   ctx.beginPath();
   ctx.roundRect(-9, -46, 18, 24, 4);
@@ -241,7 +235,6 @@ export function drawNinja(ctx, e, cx, cy) {
     ctx.strokeRect(-8, -44, 16, 12);
   }
 
-  // Hoved, maske & stråhat / jernhat (Jingasa)
   ctx.fillStyle = '#d4a373';
   ctx.beginPath();
   ctx.arc(0, -52, 6, 0, Math.PI * 2);
@@ -258,7 +251,6 @@ export function drawNinja(ctx, e, cx, cy) {
   ctx.closePath();
   ctx.fill();
 
-  // Arm & sværd
   const swA = e.state === 'attack' ? 0.1 : (e.state === 'windup' ? -1.9 : -0.65);
   ctx.save();
   ctx.translate(3, -38);
