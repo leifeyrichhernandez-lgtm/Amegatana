@@ -1,8 +1,7 @@
-import { drawAmegatana } from './src/swordArt.js';
-import { drawLeg, drawBackArm, drawSlashTrail, drawMeditation } from './src/playerParts.js';
-import { drawPeakScarf } from './src/scarfArt.js';
-import { drawNarutoDashBackground, drawNarutoDashForeground } from './src/dashArt.js';
-
+import { drawAmegatana } from './scr/swordArt.js';
+import { drawLeg, drawBackArm, drawSlashTrail, drawMeditation } from './scr/playerParts.js';
+import { drawPeakScarf } from './scr/scarfArt.js';
+import { drawNarutoDashBackground, drawNarutoDashForeground } from './scr/dashArt.js';
 
 export function drawSamurai(ctx, p, cameraX, cameraY) {
   if (p.onGround) {
