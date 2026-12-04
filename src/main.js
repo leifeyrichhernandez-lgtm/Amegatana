@@ -162,10 +162,7 @@ function loop(now) {
   player.draw(ctx, cameraX + shakeX, cameraY + shakeY);
   drawHUD(nearStatue, nearSmith);
 
-  if (typeof input.clearJustPressed === 'function') input.clearJustPressed();
-  else if (typeof input.update === 'function') input.update();
-  else input.justPressed = {};
-
+  input.endFrame();
   requestAnimationFrame(loop);
 }
 
