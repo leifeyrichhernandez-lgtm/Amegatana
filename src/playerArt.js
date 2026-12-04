@@ -336,3 +336,4 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   if (p.abilities.armor) {
     ctx.fillStyle = 'rgba(255, 190, 60, 0.12)';
     ctx.beginPath();
+}
