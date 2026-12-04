@@ -3,6 +3,7 @@ import { drawLeg, drawBackArm, drawSlashTrail, drawMeditation } from './src/play
 import { drawPeakScarf } from './src/scarfArt.js';
 import { drawNarutoDashBackground, drawNarutoDashForeground } from './src/dashArt.js';
 
+
 export function drawSamurai(ctx, p, cameraX, cameraY) {
   if (p.onGround) {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
