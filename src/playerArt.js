@@ -1,271 +1,222 @@
-function drawAmegatana(ctx, swordLevel) {
+function drawBlade(ctx, lvl) {
   ctx.fillStyle = '#1b1f24';
   ctx.fillRect(-1.8, -2, 3.6, 12);
-  ctx.fillStyle = swordLevel === 2 ? '#ffd43b' : '#8c2d19';
+  ctx.fillStyle = lvl === 2 ? '#ffd43b' : '#8c2d19';
   ctx.fillRect(-1.8, 1, 3.6, 2);
   ctx.fillRect(-1.8, 5, 3.6, 2);
-  ctx.fillStyle = swordLevel === 0 ? '#5c4033' : '#d4af57';
+  ctx.fillStyle = lvl === 0 ? '#5c4033' : '#d4af57';
   ctx.fillRect(-5, 9, 10, 2.5);
 
-  const bladeLen = 34 + swordLevel * 6;
-  ctx.fillStyle = swordLevel === 0 ? '#868e96' : (swordLevel === 1 ? '#e9ecef' : '#a5f3fc');
+  const len = 34 + lvl * 6;
+  ctx.fillStyle = lvl === 0 ? '#868e96' : (lvl === 1 ? '#e9ecef' : '#a5f3fc');
   ctx.beginPath();
   ctx.moveTo(-1.8, 11.5);
   ctx.lineTo(1.8, 11.5);
-  ctx.lineTo(1.2, 11.5 + bladeLen);
-  ctx.lineTo(-1.2, 15 + bladeLen);
+  ctx.lineTo(1.2, 11.5 + len);
+  ctx.lineTo(-1.2, 15 + len);
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = swordLevel === 0 ? '#9c4221' : '#ffffff';
-  ctx.fillRect(swordLevel === 0 ? -1 : 0.3, 14, swordLevel === 0 ? 2 : 0.8, bladeLen - 4);
+  ctx.fillStyle = lvl === 0 ? '#9c4221' : '#ffffff';
+  ctx.fillRect(lvl === 0 ? -1 : 0.3, 14, lvl === 0 ? 2 : 0.8, len - 4);
 }
 
-function drawLeg(ctx, hipA, kneeA, isFront, isGold) {
-  ctx.save();
-  ctx.translate(0, -26);
-  ctx.rotate(hipA);
-  ctx.fillStyle = isFront ? '#182228' : '#10171c';
-  ctx.fillRect(-4.5, 0, 9.5, 14);
-  ctx.translate(0.5, 13);
-  ctx.rotate(kneeA);
-  ctx.fillStyle = isFront ? '#222f38' : '#151e24';
-  ctx.fillRect(-3, 0, 6, 12);
-  if (isGold) {
-    ctx.fillStyle = '#d4af57';
-    ctx.fillRect(-3, 4, 6, 2);
-  }
-  ctx.fillStyle = '#d8c3ad';
-  ctx.fillRect(-2, 11, 8, 3);
-  ctx.restore();
-}
-
-function drawBackArm(ctx, x, y, shA, elA, col) {
+function drawLimb(ctx, x, y, a1, a2, w, l1, l2, col1, col2, foot) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(shA);
-  ctx.fillStyle = col;
-  ctx.fillRect(-2.5, 0, 5, 11);
-  ctx.translate(0, 10);
-  ctx.rotate(elA);
-  ctx.fillRect(-2.2, 0, 4.4, 10);
+  ctx.rotate(a1);
+  ctx.fillStyle = col1;
+  ctx.fillRect(-w / 2, 0, w, l1);
+  ctx.translate(0, l1 - 1);
+  ctx.rotate(a2);
+  ctx.fillStyle = col2;
+  ctx.fillRect(-w * 0.38, 0, w * 0.76, l2);
+  if (foot) {
+    ctx.fillStyle = '#d8c3ad';
+    ctx.fillRect(-2, l2 - 1, 8, 3);
+  }
   ctx.restore();
 }
 
-function drawSlashTrail(ctx, p, t) {
-  const alpha = Math.max(0, Math.min(0.85, (1 - Math.abs(t - 0.5) * 1.6) * 0.85));
-  ctx.fillStyle = p.swordLevel === 0 ? `rgba(225, 140, 85, ${alpha})` : `rgba(140, 245, 255, ${alpha})`;
-  ctx.beginPath();
-  if (p.attackDir === 'up') {
-    ctx.moveTo(-45, -36); ctx.lineTo(0, -96); ctx.lineTo(45, -36); ctx.lineTo(0, -68);
-  } else if (p.attackDir === 'down') {
-    ctx.moveTo(-45, -20); ctx.lineTo(0, 40); ctx.lineTo(45, -20); ctx.lineTo(0, 12);
-  } else if (p.comboStep === 0) {
-    ctx.moveTo(14, -68); ctx.lineTo(68, -42); ctx.lineTo(58, -12); ctx.lineTo(36, -38);
-  } else if (p.comboStep === 1) {
-    ctx.moveTo(14, 4); ctx.lineTo(68, -22); ctx.lineTo(58, -52); ctx.lineTo(36, -26);
-  } else {
-    ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawMeditation(ctx, p, floatY) {
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 18, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.translate(0, floatY);
-
-  ctx.fillStyle = '#141d22';
-  ctx.beginPath();
-  ctx.ellipse(0, -6, 19, 6.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1c2830';
-  ctx.fillRect(-8, -28, 16, 22);
-  ctx.fillStyle = '#9e2a2a';
-  ctx.fillRect(-8, -13, 16, 3.5);
-
-  ctx.fillStyle = '#d4b494';
-  ctx.beginPath();
-  ctx.arc(0, -34, 6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = p.abilities.armor ? '#ffd43b' : '#74c0fc';
-  ctx.fillRect(1.8, -34.5, 3, 1.5);
-
-  ctx.fillStyle = '#3d2b16';
-  ctx.beginPath();
-  ctx.ellipse(0, -38, 22, 2.8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#7c5d38';
-  ctx.beginPath();
-  ctx.moveTo(-23, -38); ctx.lineTo(0, -49); ctx.lineTo(23, -38);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawPeakScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto) {
-  const speedRatio = isWallSliding ? 0.12 : Math.min(1.35, Math.abs(p.vx) / 300);
-  const isFalling = !p.onGround && !p.isMeditating && p.vy > 40;
-  const isRising = !p.onGround && !p.isMeditating && p.vy < -60;
-  const neckX = isNaruto ? 5 : -2;
-  const neckY = (p.isMeditating ? -29 : -45) + bob;
+function drawScarf(ctx, p, bob, dash, wall, naruto) {
+  const spd = wall ? 0.12 : Math.min(1.35, Math.abs(p.vx) / 300);
+  const fall = !p.onGround && !p.isMeditating && p.vy > 40;
+  const rise = !p.onGround && !p.isMeditating && p.vy < -60;
+  const nx = naruto ? 5 : -2;
+  const ny = (p.isMeditating ? -29 : -45) + bob;
 
   ctx.fillStyle = '#9e2a2a';
-  ctx.fillRect(neckX - 5, neckY - 2.5, 11, 5.5);
-  ctx.fillStyle = '#e03131';
-  ctx.fillRect(neckX - 4, neckY - 1.5, 9, 2);
+  ctx.fillRect(nx - 5, ny - 2.5, 11, 5.5);
 
-  const totalLen = isDashing ? 74 : (isNaruto ? 68 : 46 + speedRatio * 14);
-  const dirX = isDashing || isNaruto ? -1 : (isWallSliding ? -0.35 : -0.22 - speedRatio * 0.68);
-  const dirY = isDashing || isNaruto ? -0.05 : (isFalling ? -0.82 : (isRising ? 0.65 : 0.72 - speedRatio * 0.68));
-  const mag = Math.hypot(dirX, dirY) || 1;
-  const ux = dirX / mag, uy = dirY / mag, px = -uy, py = ux;
+  const len = dash ? 74 : (naruto ? 68 : 46 + spd * 14);
+  const dx = dash || naruto ? -1 : (wall ? -0.35 : -0.22 - spd * 0.68);
+  const dy = dash || naruto ? -0.05 : (fall ? -0.82 : (rise ? 0.65 : 0.72 - spd * 0.68));
+  const m = Math.hypot(dx, dy) || 1;
+  const ux = dx / m, uy = dy / m, px = -uy, py = ux;
+  const segs = 8, sl = len / segs, freq = 6 + spd * 11, amp = dash ? 5.5 : 1.6 + spd * 4.8;
+  const pts = [{ x: nx - 2, y: ny }];
 
-  const segments = 9, segLen = totalLen / segments;
-  const freq = 6 + speedRatio * 11;
-  const ampBase = isDashing ? 5.5 : (1.6 + speedRatio * 4.8);
-  const pts = [{ x: neckX - 2, y: neckY }];
-
-  for (let i = 1; i <= segments; i++) {
-    const ratio = i / segments;
-    const wave = Math.sin(p.animTime * freq - i * 0.78) * ampBase * ratio;
-    const gravitySag = (1 - Math.min(1, speedRatio)) * (ratio * ratio) * 14;
-    pts.push({
-      x: pts[0].x + ux * (segLen * i) + px * wave,
-      y: pts[0].y + uy * (segLen * i) + py * wave + gravitySag,
-    });
+  for (let i = 1; i <= segs; i++) {
+    const r = i / segs;
+    const w = Math.sin(p.animTime * freq - i * 0.8) * amp * r;
+    const sag = (1 - Math.min(1, spd)) * r * r * 14;
+    pts.push({ x: pts[0].x + ux * sl * i + px * w, y: pts[0].y + uy * sl * i + py * w + sag });
   }
 
-  ctx.save();
   ctx.lineCap = 'round';
-  for (let i = 0; i < segments - 1; i++) {
+  for (let i = 0; i < segs - 1; i++) {
     ctx.strokeStyle = i % 2 === 0 ? '#c92a2a' : '#b82525';
-    ctx.lineWidth = 5.4 - (i / segments) * 2.8;
+    ctx.lineWidth = 5.2 - (i / segs) * 2.6;
     ctx.beginPath();
     ctx.moveTo(pts[i].x, pts[i].y);
     ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
     ctx.stroke();
   }
-
-  const base = pts[segments - 2], t1 = pts[segments - 1], t2 = pts[segments];
+  const b = pts[segs - 2], t1 = pts[segs - 1], t2 = pts[segs];
   ctx.strokeStyle = '#e03131';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(t1.x + px * 2.5, t1.y + py * 2.5 - 2); ctx.stroke();
-  ctx.strokeStyle = '#a61e1e';
   ctx.lineWidth = 2.2;
-  ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(t2.x - px * 2.5, t2.y - py * 2.5 + 3); ctx.stroke();
-  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t1.x + px * 2.5, t1.y + py * 2.5 - 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t2.x - px * 2.5, t2.y - py * 2.5 + 3); ctx.stroke();
 }
 
-function drawNarutoDash(ctx, p, cameraX, cameraY) {
+export function drawSamurai(ctx, p, camX, camY) {
+  const cx = p.x - camX + p.w / 2;
+  const cy = p.y - camY + p.h;
+
+  if (p.onGround) {
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 16, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   for (let i = 0; i < p.afterimages.length; i++) {
     const img = p.afterimages[i];
     ctx.save();
-    ctx.translate(img.x - cameraX + p.w / 2, img.y - cameraY + p.h);
+    ctx.translate(img.x - camX + p.w / 2, img.y - camY + p.h);
     ctx.scale(img.facing, 1);
     ctx.fillStyle = `rgba(18, 36, 52, ${img.alpha * 0.55})`;
     ctx.beginPath();
     ctx.moveTo(-14, -6); ctx.lineTo(14, -18); ctx.lineTo(20, -36); ctx.lineTo(-4, -44);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = `rgba(224, 49, 49, ${img.alpha * 0.65})`;
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(8, -38); ctx.lineTo(-36, -34); ctx.stroke();
     ctx.restore();
   }
 
   for (let i = 0; i < p.shadowSmoke.length; i++) {
     const s = p.shadowSmoke[i];
     ctx.fillStyle = `rgba(225, 235, 245, ${Math.max(0, s.life * 0.55)})`;
-    ctx.beginPath(); ctx.arc(s.x - cameraX, s.y - cameraY, s.r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(s.x - camX, s.y - camY, s.r, 0, Math.PI * 2); ctx.fill();
   }
 
-  if (p.dashTimer > 0) {
-    ctx.save();
-    ctx.translate(p.x - cameraX + p.w / 2, p.y - cameraY + p.h - 28);
-    ctx.scale(p.facing, 1);
+  const spd = Math.min(1, Math.abs(p.vx) / 300);
+  const wall = !p.onGround && p.onWall !== 0;
+  const move = p.onGround && spd > 0.05;
+  const naruto = move && p.isNarutoRunning && p.attackTimer <= 0;
+  const dash = p.dashTimer > 0;
+  const atk = p.attackTimer > 0;
+  const t = atk ? 1 - p.attackTimer / p.attackDuration : 0;
+  const sw = atk ? (t < 0.18 ? -0.2 * (t / 0.18) : -0.2 + 1.2 * Math.sin(((t - 0.18) / 0.82) * 1.57)) : 0;
+  const cyc = p.animTime * (naruto ? 19 : 11);
+  const floatY = p.isMeditating ? -18 + Math.sin(p.animTime * 3.2) * 5 : 0;
+  const bob = p.isMeditating ? floatY : (dash || wall ? 0 : (move ? Math.sin(cyc * 2) * -2.2 * spd : Math.sin(p.animTime * 2.5) * 1.1) + p.landSquash * 4);
+  const face = wall ? p.onWall : p.facing;
+
+  ctx.save();
+  ctx.translate(cx + (atk ? Math.max(0, sw) * (p.comboStep === 2 ? 14 : 6) : 0) * face, cy);
+  ctx.scale(face, 1);
+
+  if (dash) {
     ctx.strokeStyle = 'rgba(180, 238, 255, 0.78)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(18, -18); ctx.lineTo(-88, -18);
-    ctx.moveTo(24, -4); ctx.lineTo(-110, -4);
-    ctx.moveTo(12, 11); ctx.lineTo(-76, 11);
+    ctx.moveTo(18, -46); ctx.lineTo(-88, -46);
+    ctx.moveTo(24, -32); ctx.lineTo(-110, -32);
+    ctx.moveTo(12, -17); ctx.lineTo(-76, -17);
     ctx.stroke();
-    ctx.restore();
-  }
-}
-
-export function drawSamurai(ctx, p, cameraX, cameraY) {
-  if (p.onGround) {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-    ctx.beginPath();
-    ctx.ellipse(p.x - cameraX + p.w / 2, p.y - cameraY + p.h, 16, 3.5, 0, 0, Math.PI * 2);
-    ctx.fill();
   }
 
-  drawNarutoDash(ctx, p, cameraX, cameraY);
-
-  const cx = p.x - cameraX + p.w / 2;
-  const cy = p.y - cameraY + p.h;
-  const speedRatio = Math.min(1, Math.abs(p.vx) / 300);
-  const isWallSliding = !p.onGround && p.onWall !== 0;
-  const isMoving = p.onGround && speedRatio > 0.05;
-  const isNaruto = isMoving && p.isNarutoRunning && p.attackTimer <= 0;
-  const isDashing = p.dashTimer > 0;
-  const attacking = p.attackTimer > 0;
-  const t = attacking ? 1 - (p.attackTimer / p.attackDuration) : 0;
-  const swing = attacking ? (t < 0.18 ? -0.2 * (t / 0.18) : -0.2 + 1.2 * Math.sin(((t - 0.18) / 0.82) * (Math.PI / 2))) : 0;
-
-  const cycle = p.animTime * (isNaruto ? 19 : 11);
-  const lungeX = attacking ? Math.max(0, swing) * (p.comboStep === 2 ? 14 : 6) : 0;
-  const floatY = p.isMeditating ? -18 + Math.sin(p.animTime * 3.2) * 5 : 0;
-  const squash = p.landSquash * 4;
-  const bob = p.isMeditating ? floatY : (isDashing || isWallSliding ? 0 : (isMoving ? Math.sin(cycle * 2) * -2.2 * speedRatio + squash : Math.sin(p.animTime * 2.5) * 1.1 + squash));
-  const renderFacing = isWallSliding ? p.onWall : p.facing;
-
-  ctx.save();
-  ctx.translate(cx + lungeX * renderFacing, cy);
-
-  if (p.abilities.armor) {
-    ctx.fillStyle = 'rgba(255, 190, 60, 0.12)';
-    ctx.beginPath(); ctx.arc(0, -30 + bob, 32, 0, Math.PI * 2); ctx.fill();
-  }
-
-  ctx.scale(renderFacing, 1);
-  drawPeakScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto);
+  drawScarf(ctx, p, bob, dash, wall, naruto);
 
   if (p.isMeditating) {
-    drawMeditation(ctx, p, floatY);
+    ctx.translate(0, floatY);
+    ctx.fillStyle = '#141d22';
+    ctx.beginPath(); ctx.ellipse(0, -6, 19, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1c2830';
+    ctx.fillRect(-8, -28, 16, 22);
+    ctx.fillStyle = '#d4b494';
+    ctx.beginPath(); ctx.arc(0, -34, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.abilities.armor ? '#ffd43b' : '#74c0fc';
+    ctx.fillRect(1.8, -34.5, 3, 1.5);
+    ctx.fillStyle = '#7c5d38';
+    ctx.beginPath(); ctx.moveTo(-23, -38); ctx.lineTo(0, -49); ctx.lineTo(23, -38); ctx.closePath(); ctx.fill();
     ctx.restore();
     return;
   }
 
   const gold = p.abilities.armor;
-  if (!isWallSliding && !isNaruto && !isDashing) {
-    drawBackArm(ctx, -2, -42 + bob, attacking ? -0.3 : 0.18 - Math.sin(cycle) * 0.25 * speedRatio, -0.5, '#131b20');
-  }
+  const coat = gold ? '#7a1c1c' : '#1b262e';
+  const trim = gold ? '#fcc419' : '#2c3d47';
 
-  if (isWallSliding) {
-    drawLeg(ctx, -0.95, 1.2, false, gold); drawLeg(ctx, -0.35, 0.6, true, gold);
-  } else if (isDashing) {
-    drawLeg(ctx, 1.05, 0.35, false, gold); drawLeg(ctx, -0.95, 1.35, true, gold);
-  } else if (!p.onGround) {
-    const airBend = Math.max(-0.5, Math.min(0.6, p.vy * 0.001));
-    drawLeg(ctx, 0.35 - airBend * 0.4, 0.55, false, gold); drawLeg(ctx, -0.65 + airBend * 0.5, 0.95, true, gold);
-  } else if (attacking) {
-    const d = p.comboStep === 2 ? 0.72 : 0.48;
-    drawLeg(ctx, d, -0.1, false, gold); drawLeg(ctx, -d - 0.08, 0.5, true, gold);
-  } else {
-    const amp = (isNaruto ? 0.85 : 0.52) * speedRatio;
-    const s1 = Math.sin(cycle), s2 = Math.sin(cycle - 0.55);
-    drawLeg(ctx, -s1 * amp - 0.14 * (1 - speedRatio), Math.max(0.05, s2 * amp * 1.25), false, gold);
-    drawLeg(ctx, s1 * amp + 0.18 * (1 - speedRatio), Math.max(0.05, -s2 * amp * 1.25), true, gold);
-  }
+  if (!wall && !naruto && !dash) drawLimb(ctx, -2, -42 + bob, atk ? -0.3 : 0.18 - Math.sin(cyc) * 0.25 * spd, -0.5, 5, 11, 10, '#131b20', '#131b20', false);
+  if (dash || naruto) drawLimb(ctx, -3, -42 + bob, 1.25, 0.1, 5, 11, 10, '#131b20', '#131b20', false);
+
+  const amp = (naruto ? 0.85 : 0.52) * spd;
+  const s1 = Math.sin(cyc), s2 = Math.sin(cyc - 0.55);
+  const l1 = wall ? [-0.95, 1.2] : (dash ? [1.05, 0.35] : (!p.onGround ? [0.35, 0.55] : (atk ? [0.5, -0.1] : [-s1 * amp - 0.14 * (1 - spd), Math.max(0.05, s2 * amp * 1.25)])));
+  const l2 = wall ? [-0.35, 0.6] : (dash ? [-0.95, 1.35] : (!p.onGround ? [-0.65, 0.95] : (atk ? [-0.58, 0.5] : [s1 * amp + 0.18 * (1 - spd), Math.max(0.05, -s2 * amp * 1.25)])));
+  drawLimb(ctx, 0, -26, l1[0], l1[1], 9, 14, 12, '#10171c', '#151e24', true);
+  drawLimb(ctx, 0, -26, l2[0], l2[1], 9, 14, 12, '#182228', '#222f38', true);
 
   ctx.save();
   ctx.translate(0, -26 + bob);
-
+  ctx.rotate(wall ? -0.16 : (dash ? 0.68 : (naruto ? 0.54 : (atk ? -0.1 + sw * 0.36 : spd * 0.16))));
+  ctx.fillStyle = coat;
+  ctx.beginPath();
+  ctx.moveTo(-6, -21); ctx.lineTo(7, -21); ctx.lineTo(6, 4); ctx.lineTo(-8 - spd * 8, 6);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = trim; ctx.fillRect(-6, -15, 12, 2);
+  ctx.fillStyle = '#9e2a2a'; ctx.fillRect(-7, -4, 14, 3.8);
+  ctx.fillStyle = '#d4b494';
+  ctx.beginPath(); ctx.arc(0, -27, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = dash || naruto ? '#ffffff' : (gold ? '#ffd43b' : '#74c0fc');
+  ctx.fillRect(2, -28, 2.8, 1.4);
+  ctx.fillStyle = '#7c5d38';
+  ctx.beginPath(); ctx.moveTo(-24, -30); ctx.lineTo(0, -43); ctx.lineTo(24, -30); ctx.closePath(); ctx.fill();
   ctx.restore();
+
+  let shA = dash || naruto ? 1.25 : (move ? -0.15 + Math.sin(cyc) * 0.25 * spd : 0.12);
+  let elA = dash || naruto ? 0.1 : -0.65;
+  let swA = dash || naruto ? 1.45 : -0.42;
+  if (atk) {
+    if (p.attackDir === 'up') { shA = -0.6 - sw * 1.9; elA = -0.3; swA = -0.4 - sw * 0.6; }
+    else if (p.attackDir === 'down') { shA = -0.8 + sw * 1.9; elA = 0.2; swA = 0.4 + sw * 0.5; }
+    else if (p.comboStep === 0) { shA = -2.1 + sw * 2.5; elA = -0.2; swA = -0.5 + sw * 0.6; }
+    else if (p.comboStep === 1) { shA = 0.9 - sw * 2.2; elA = -0.3; swA = 0.5 - sw * 0.8; }
+    else { shA = -0.35 + sw * 0.35; elA = -0.8 + sw * 0.8; swA = 0.8 - sw * 0.8; }
+  }
+
+  ctx.save();
+  ctx.translate(naruto || dash ? 4 : 0, -42 + bob);
+  ctx.rotate(shA);
+  ctx.fillStyle = trim; ctx.fillRect(-4.5, -2, 9, 7);
+  ctx.fillStyle = '#182228'; ctx.fillRect(-2.6, 4, 5.2, 10);
+  ctx.translate(0, 13); ctx.rotate(elA);
+  ctx.fillStyle = '#222f38'; ctx.fillRect(-2.4, 0, 4.8, 10);
+  ctx.translate(0, 10.5); ctx.rotate(swA);
+  drawBlade(ctx, p.swordLevel);
+  ctx.restore();
+
+  if (atk && t > 0.12) {
+    const al = Math.max(0, Math.min(0.85, (1 - Math.abs(t - 0.5) * 1.6) * 0.85));
+    ctx.fillStyle = p.swordLevel === 0 ? `rgba(225, 140, 85, ${al})` : `rgba(140, 245, 255, ${al})`;
+    ctx.beginPath();
+    if (p.attackDir === 'up') { ctx.moveTo(-45, -36); ctx.lineTo(0, -96); ctx.lineTo(45, -36); ctx.lineTo(0, -68); }
+    else if (p.attackDir === 'down') { ctx.moveTo(-45, -20); ctx.lineTo(0, 40); ctx.lineTo(45, -20); ctx.lineTo(0, 12); }
+    else if (p.comboStep === 0) { ctx.moveTo(14, -68); ctx.lineTo(68, -42); ctx.lineTo(58, -12); ctx.lineTo(36, -38); }
+    else if (p.comboStep === 1) { ctx.moveTo(14, 4); ctx.lineTo(68, -22); ctx.lineTo(58, -52); ctx.lineTo(36, -26); }
+    else { ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31); }
+    ctx.closePath(); ctx.fill();
+  }
+
   ctx.restore();
 }
