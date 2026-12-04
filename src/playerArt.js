@@ -265,10 +265,14 @@ function drawNarutoDashBackground(ctx, p, cameraX, cameraY) {
     ctx.strokeStyle = 'rgba(180, 238, 255, 0.78)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(18, -18); ctx.lineTo(-88, -18);
-    ctx.moveTo(24, -4); ctx.lineTo(-110, -4);
-    ctx.moveTo(12, 11); ctx.lineTo(-76, 11);
-    ctx.moveTo(-10, -25); ctx.lineTo(-65, -25);
+    ctx.moveTo(18, -18);
+    ctx.lineTo(-88, -18);
+    ctx.moveTo(24, -4);
+    ctx.lineTo(-110, -4);
+    ctx.moveTo(12, 11);
+    ctx.lineTo(-76, 11);
+    ctx.moveTo(-10, -25);
+    ctx.lineTo(-65, -25);
     ctx.stroke();
 
     if (p.dashTimer > 0.11) {
@@ -330,3 +334,5 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   ctx.translate(cx + lungeX * renderFacing, cy);
 
   if (p.abilities.armor) {
+    ctx.fillStyle = 'rgba(255, 190, 60, 0.12)';
+    ctx.beginPath();
