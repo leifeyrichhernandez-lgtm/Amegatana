@@ -1,5 +1,7 @@
 import { drawAmegatana } from './swordArt.js';
-import { drawLeg, drawBackArm, drawSlashTrail, drawMeditation, drawScarf } from './playerParts.js';
+import { drawLeg, drawBackArm, drawSlashTrail, drawMeditation } from './playerParts.js';
+import { drawPeakScarf } from './scarfArt.js';
+import { drawNarutoDashBackground, drawNarutoDashForeground } from './dashArt.js';
 
 export function drawSamurai(ctx, p, cameraX, cameraY) {
   if (p.onGround) {
@@ -9,11 +11,8 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     ctx.fill();
   }
 
-  for (let i = 0; i < p.afterimages.length; i++) {
-    const img = p.afterimages[i];
-    ctx.fillStyle = `rgba(20, 55, 75, ${img.alpha * 0.55})`;
-    ctx.fillRect(img.x - cameraX + 4, img.y - cameraY + 8, 20, 46);
-  }
+  // Naruto Shunshin Dash baggrundseffekter (efterbilleder, skyggerøg, fartstriber & blade)
+  drawNarutoDashBackground(ctx, p, cameraX, cameraY);
 
   const cx = p.x - cameraX + p.w / 2;
   const cy = p.y - cameraY + p.h;
@@ -44,7 +43,10 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   }
 
   ctx.scale(renderFacing, 1);
-  drawScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto);
+
+  // Peak halstørklæde-animation fra scarfArt.js
+  drawPeakScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto);
+
   if (p.isMeditating) {
     drawMeditation(ctx, p, floatY);
     ctx.restore();
@@ -60,8 +62,8 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     drawLeg(ctx, -0.95, 1.2, false, gold);
     drawLeg(ctx, -0.35, 0.6, true, gold);
   } else if (isDashing) {
-    drawLeg(ctx, 0.95, 0.35, false, gold);
-    drawLeg(ctx, -0.85, 1.25, true, gold);
+    drawLeg(ctx, 1.05, 0.35, false, gold);
+    drawLeg(ctx, -0.95, 1.35, true, gold);
   } else if (!p.onGround) {
     const airBend = Math.max(-0.5, Math.min(0.6, p.vy * 0.001));
     drawLeg(ctx, 0.35 - airBend * 0.4, 0.55, false, gold);
@@ -80,7 +82,7 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   ctx.save();
   ctx.translate(0, -26 + bob);
-  const lean = isWallSliding ? -0.16 : (isDashing ? 0.58 : (isNaruto ? 0.54 : (attacking ? (p.comboStep === 2 ? 0.32 : -0.1 + swing * 0.36) : speedRatio * 0.16 + Math.sin(p.animTime * 2.5) * 0.02)));
+  const lean = isWallSliding ? -0.16 : (isDashing ? 0.68 : (isNaruto ? 0.54 : (attacking ? (p.comboStep === 2 ? 0.32 : -0.1 + swing * 0.36) : speedRatio * 0.16 + Math.sin(p.animTime * 2.5) * 0.02)));
   ctx.rotate(lean);
 
   const coatCol = gold ? '#7a1c1c' : '#1b262e';
@@ -127,9 +129,14 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
     return;
   }
 
+  // Begge arme strakt bagud i Naruto-stil under dash & Naruto-løb
+  if (isDashing || isNaruto) {
+    drawBackArm(ctx, -3, -42 + bob, 1.25, 0.1, '#131b20');
+  }
+
   const armWave = Math.sin(cycle - 0.4) * 0.28 * speedRatio;
-  let shA = isDashing || isNaruto ? 1.2 : (isMoving ? -0.15 + armWave : 0.12 + Math.sin(p.animTime * 2.5) * 0.04);
-  let elA = isDashing || isNaruto ? 0.12 : (isMoving ? -0.55 - armWave * 0.6 : -0.75);
+  let shA = isDashing || isNaruto ? 1.25 : (isMoving ? -0.15 + armWave : 0.12 + Math.sin(p.animTime * 2.5) * 0.04);
+  let elA = isDashing || isNaruto ? 0.1 : (isMoving ? -0.55 - armWave * 0.6 : -0.75);
   let swA = isDashing || isNaruto ? 1.45 : (isMoving ? -0.35 : -0.48);
   if (attacking) {
     if (p.attackDir === 'up') { shA = -0.6 - swing * 1.9; elA = -0.3; swA = -0.4 - swing * 0.6; }
@@ -140,7 +147,7 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   }
 
   ctx.save();
-  ctx.translate(isNaruto ? 4 : 0, -42 + bob);
+  ctx.translate(isNaruto || isDashing ? 4 : 0, -42 + bob);
   ctx.rotate(shA);
   ctx.fillStyle = trimCol;
   ctx.fillRect(-4.5, -2, 9, 7);
@@ -158,6 +165,9 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
   ctx.rotate(swA);
   drawAmegatana(ctx, p.swordLevel, p.animTime);
   ctx.restore();
+
+  // Naruto Dash forgrunds-chakra
+  drawNarutoDashForeground(ctx, p);
 
   if (attacking && t > 0.12) drawSlashTrail(ctx, p, t);
   ctx.restore();
