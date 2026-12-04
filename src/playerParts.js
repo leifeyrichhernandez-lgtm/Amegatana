@@ -1,22 +1,20 @@
 export function drawLeg(ctx, hipA, kneeA, isFront, isGold) {
-  ctx.save(); ctx.translate(0, -27); ctx.rotate(hipA);
-  ctx.fillStyle = isFront ? '#1c272e' : '#12191e';
-  ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5.5, 0); ctx.lineTo(8, 15); ctx.lineTo(-6.5, 15); ctx.closePath(); ctx.fill();
-  ctx.translate(0.5, 14); ctx.rotate(kneeA);
-  ctx.fillStyle = isFront ? '#24323b' : '#182229';
-  ctx.beginPath(); ctx.moveTo(-3.5, 0); ctx.lineTo(3.5, 0); ctx.lineTo(2.5, 12); ctx.lineTo(-2.5, 12); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = isGold ? '#d4af57' : '#5c6b73'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(-3, 3); ctx.lineTo(3, 5); ctx.moveTo(-2.8, 7); ctx.lineTo(2.8, 9); ctx.stroke();
-  ctx.fillStyle = '#d8c3ad'; ctx.beginPath(); ctx.ellipse(2, 12.5, 5, 2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(0, -26); ctx.rotate(hipA);
+  ctx.fillStyle = isFront ? '#182228' : '#10171c';
+  ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4.5, 0); ctx.lineTo(6.5, 14); ctx.lineTo(-5.5, 14); ctx.closePath(); ctx.fill();
+  ctx.translate(0.5, 13); ctx.rotate(kneeA);
+  ctx.fillStyle = isFront ? '#222f38' : '#151e24';
+  ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(3, 0); ctx.lineTo(2, 12); ctx.lineTo(-2, 12); ctx.closePath(); ctx.fill();
+  if (isGold) { ctx.strokeStyle = '#d4af57'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-2.5, 4); ctx.lineTo(2.5, 6); ctx.stroke(); }
+  ctx.fillStyle = '#d8c3ad'; ctx.beginPath(); ctx.ellipse(2, 12.5, 4.5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
-export function drawBackArm(ctx, x, y, shA, elA, col, isGold) {
+export function drawBackArm(ctx, x, y, shA, elA, col) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(shA);
-  ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-3, 0, 6, 12, 2.5); ctx.fill();
-  ctx.translate(0, 11); ctx.rotate(elA);
-  ctx.beginPath(); ctx.roundRect(-2.5, 0, 5, 10, 2); ctx.fill();
-  ctx.fillStyle = isGold ? '#fcc419' : '#dfc0a0'; ctx.beginPath(); ctx.arc(0, 10, 2.8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-2.5, 0, 5, 11, 2.5); ctx.fill();
+  ctx.translate(0, 10); ctx.rotate(elA);
+  ctx.beginPath(); ctx.roundRect(-2.2, 0, 4.4, 10, 2); ctx.fill();
   ctx.restore();
 }
 
@@ -35,21 +33,20 @@ export function drawSlashTrail(ctx, p, t) {
 export function drawMeditation(ctx, p, floatY) {
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(0, floatY);
-  ctx.fillStyle = '#162126'; ctx.beginPath(); ctx.ellipse(0, -6, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#202e36'; ctx.beginPath(); ctx.roundRect(-9, -28, 18, 22, 3); ctx.fill();
-  ctx.fillStyle = '#dfc0a0'; ctx.beginPath(); ctx.arc(0, -34, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#7c5d38'; ctx.beginPath(); ctx.moveTo(-25, -36); ctx.quadraticCurveTo(0, -49, 25, -36); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#141d22'; ctx.beginPath(); ctx.ellipse(0, -6, 19, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1c2830'; ctx.beginPath(); ctx.roundRect(-8, -28, 16, 22, 4); ctx.fill();
+  ctx.fillStyle = '#7c5d38'; ctx.beginPath(); ctx.moveTo(-24, -35); ctx.quadraticCurveTo(0, -47, 24, -35); ctx.closePath(); ctx.fill();
 }
 
 export function drawScarf(ctx, p, bob, isDashing, isWallSliding, isNaruto) {
   const speedRatio = isWallSliding ? 0.15 : Math.min(1, Math.abs(p.vx) / 300);
   const isFalling = !p.onGround && !p.isMeditating && p.vy > 40;
-  const neckX = isNaruto ? 4 : -4, neckY = (p.isMeditating ? -28 : -46) + bob;
-  const reachX = isDashing || isNaruto ? -62 : (isFalling ? -24 - speedRatio * 18 : -8 - speedRatio * 34);
-  const reachY = isDashing || isNaruto ? neckY + 2 : (isFalling ? neckY - 26 - Math.min(22, p.vy * 0.03) : neckY + 28 - speedRatio * 24);
-  const wave1 = Math.sin(p.animTime * (5 + speedRatio * 12)) * (2 + speedRatio * 6);
-  const wave2 = Math.cos(p.animTime * (5 + speedRatio * 12) - 1.1) * (2.5 + speedRatio * 7);
-  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 4.2;
+  const neckX = isNaruto ? 4 : -3, neckY = (p.isMeditating ? -28 : -45) + bob;
+  const reachX = isDashing || isNaruto ? -66 : (isFalling ? -24 - speedRatio * 18 : -7 - speedRatio * 34);
+  const reachY = isDashing || isNaruto ? neckY + 2 : (isFalling ? neckY - 26 - Math.min(22, p.vy * 0.03) : neckY + 27 - speedRatio * 24);
+  const wave1 = Math.sin(p.animTime * (4.5 + speedRatio * 12)) * (1.8 + speedRatio * 6.5);
+  const wave2 = Math.cos(p.animTime * (4.5 + speedRatio * 12) - 1.2) * (2.2 + speedRatio * 7.5);
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(neckX, neckY);
   ctx.bezierCurveTo(neckX + reachX * 0.45, neckY + (reachY - neckY) * 0.45 - wave1, neckX + reachX * 0.8, reachY + wave2, neckX + reachX, reachY + wave1);
   ctx.stroke(); ctx.restore();
