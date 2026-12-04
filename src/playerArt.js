@@ -265,3 +265,7 @@ export function drawSamurai(ctx, p, cameraX, cameraY) {
 
   ctx.save();
   ctx.translate(0, -26 + bob);
+
+  ctx.restore();
+  ctx.restore();
+}
