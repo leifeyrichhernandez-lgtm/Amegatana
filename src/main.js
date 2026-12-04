@@ -34,7 +34,6 @@ function drawLanterns(ctx, player) {
     const lx = 36 + i * 34 + shakeX;
     const ly = 36 + shakeY;
 
-    // Snor
     ctx.strokeStyle = '#5c4033';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -42,7 +41,6 @@ function drawLanterns(ctx, player) {
     ctx.lineTo(lx, ly - 11);
     ctx.stroke();
 
-    // Glød på tændte lanterner (gul normalt, rød ved 1 HP)
     if (lit) {
       const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, lowHp ? 24 : 20);
       glow.addColorStop(0, lowHp ? 'rgba(255, 60, 60, 0.85)' : 'rgba(255, 225, 100, 0.8)');
@@ -53,13 +51,11 @@ function drawLanterns(ctx, player) {
       ctx.fill();
     }
 
-    // Selve papirlanternen (slukket = mørkegrå)
     ctx.fillStyle = !lit ? '#262b30' : (lowHp ? '#e03131' : '#fcc419');
     ctx.beginPath();
     ctx.roundRect(lx - 9, ly - 11, 18, 22, 6);
     ctx.fill();
 
-    // Ribber + top/bund
     ctx.strokeStyle = !lit ? '#16191c' : (lowHp ? '#7a1010' : '#b87d14');
     ctx.lineWidth = 1.2;
     ctx.beginPath();
@@ -166,7 +162,10 @@ function loop(now) {
   player.draw(ctx, cameraX + shakeX, cameraY + shakeY);
   drawHUD(nearStatue, nearSmith);
 
-  input.clearJustPressed();
+  if (typeof input.clearJustPressed === 'function') input.clearJustPressed();
+  else if (typeof input.update === 'function') input.update();
+  else input.justPressed = {};
+
   requestAnimationFrame(loop);
 }
 
