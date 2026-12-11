@@ -1,3 +1,4 @@
+```javascript
 function drawLegs(ctx, anim, col1, col2, scale = 1) {
   const s = Math.sin(anim * 9) * 0.45;
   [-1, 1].forEach((dir, i) => {
@@ -16,7 +17,7 @@ function drawLegs(ctx, anim, col1, col2, scale = 1) {
 }
 
 export function drawNinja(ctx, e, cx, cy) {
-  if (cx < -160 || cx > ctx.canvas.width + 160) return;
+  if (cx < -200 || cx > ctx.canvas.width + 200) return;
 
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -27,12 +28,12 @@ export function drawNinja(ctx, e, cx, cy) {
   ctx.translate(cx, cy);
   ctx.scale(e.facing, 1);
   const flash = e.hurtTimer > 0;
-  // SLUTBOSS: SHOGUN AKUMA (3x så stor som spilleren!)
+
+  // SLUTBOSS: SHOGUN AKUMA (3x så stor)
   if (e.type === 'finalBoss') {
     ctx.scale(3.0, 3.0);
     drawLegs(ctx, e.anim, '#2b0909', '#140404', 1.0);
 
-    // Kæmpe sort/rød shogun-rustning & skulderpanser
     ctx.fillStyle = flash ? '#ffffff' : '#6b1111';
     ctx.fillRect(-13, -48, 26, 26);
     ctx.strokeStyle = '#ffd43b';
@@ -42,7 +43,6 @@ export function drawNinja(ctx, e, cx, cy) {
     ctx.fillRect(-17, -48, 8, 14);
     ctx.fillRect(9, -48, 8, 14);
 
-    // Dæmon-hoved, glødende øjne & gigantisk horn-kabuto
     ctx.fillStyle = '#c99b72';
     ctx.beginPath(); ctx.arc(0, -54, 6.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ff2a2a';
@@ -57,7 +57,6 @@ export function drawNinja(ctx, e, cx, cy) {
     ctx.moveTo(5, -64); ctx.lineTo(15, -77);
     ctx.stroke();
 
-    // Gigantisk Nodachi-sværd
     const atk = e.state === 'attack';
     const wind = e.state === 'windup';
     ctx.save();
@@ -83,59 +82,37 @@ export function drawNinja(ctx, e, cx, cy) {
     return;
   }
 
-  // SASUKE-INSPIRERET MINIBOSS (Uchiha Ren)
+  // SASUKE-MINIBOSS (Uchiha Ren)
   if (e.type === 'sasukeBoss') {
     drawLegs(ctx, e.anim, '#18202c', '#10151d', 1.15);
-
     ctx.fillStyle = '#1b1626';
     ctx.beginPath();
-    ctx.moveTo(-8, -50);
-    ctx.lineTo(-22, -16 + Math.sin(e.anim * 9) * 3);
-    ctx.lineTo(-4, -16);
-    ctx.closePath();
-    ctx.fill();
-
+    ctx.moveTo(-8, -50); ctx.lineTo(-22, -16 + Math.sin(e.anim * 9) * 3); ctx.lineTo(-4, -16);
+    ctx.closePath(); ctx.fill();
     ctx.fillStyle = flash ? '#ffffff' : '#e9ecef';
     ctx.fillRect(-10, -54, 20, 28);
     ctx.fillStyle = '#7048e8';
     ctx.fillRect(-11, -32, 22, 5);
-    ctx.beginPath();
-    ctx.arc(-13, -30, 5, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.beginPath(); ctx.arc(-13, -30, 5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#e0be9c';
-    ctx.beginPath();
-    ctx.arc(0, -61, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ff2a2a';
-    ctx.fillRect(2.5, -63, 3, 2);
+    ctx.beginPath(); ctx.arc(0, -61, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff2a2a'; ctx.fillRect(2.5, -63, 3, 2);
 
     ctx.fillStyle = '#0f1115';
     ctx.beginPath();
-    ctx.moveTo(-9, -61);
-    ctx.lineTo(-16, -68);
-    ctx.lineTo(-9, -68);
-    ctx.lineTo(-12, -77);
-    ctx.lineTo(-3, -72);
-    ctx.lineTo(3, -79);
-    ctx.lineTo(7, -70);
-    ctx.lineTo(13, -65);
-    ctx.lineTo(7, -61);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-9, -61); ctx.lineTo(-16, -68); ctx.lineTo(-9, -68); ctx.lineTo(-12, -77);
+    ctx.lineTo(-3, -72); ctx.lineTo(3, -79); ctx.lineTo(7, -70); ctx.lineTo(13, -65); ctx.lineTo(7, -61);
+    ctx.closePath(); ctx.fill();
 
     const atk = e.state === 'attack';
     const wind = e.state === 'windup';
     ctx.save();
     ctx.translate(4, -44);
     ctx.rotate(atk ? 0.05 : (wind ? -2.0 : -0.6));
-    ctx.fillStyle = '#e9ecef';
-    ctx.fillRect(-2, -2.5, 14, 5);
+    ctx.fillStyle = '#e9ecef'; ctx.fillRect(-2, -2.5, 14, 5);
     ctx.translate(12, 0);
-    ctx.fillStyle = '#111';
-    ctx.fillRect(0, -2, 10, 4);
-    ctx.fillStyle = '#f8f9fa';
-    ctx.fillRect(10, -1.6, 44, 3.2);
+    ctx.fillStyle = '#111'; ctx.fillRect(0, -2, 10, 4);
+    ctx.fillStyle = '#f8f9fa'; ctx.fillRect(10, -1.6, 44, 3.2);
     ctx.restore();
 
     if (wind || atk) {
@@ -151,13 +128,7 @@ export function drawNinja(ctx, e, cx, cy) {
         ctx.lineTo(bx + Math.cos(ang + 0.5) * 26, by + Math.sin(ang - 0.4) * 24);
       }
       ctx.stroke();
-
-      ctx.fillStyle = 'rgba(116, 192, 252, 0.45)';
-      ctx.beginPath();
-      ctx.arc(bx, by, atk ? 16 : 11, 0, Math.PI * 2);
-      ctx.fill();
     }
-
     ctx.restore();
     return;
   }
@@ -204,19 +175,21 @@ export function drawNinja(ctx, e, cx, cy) {
     return;
   }
 
-  // Almindelige fjender (Bandit & Guard)
+  // Almindelige fjender: Bandit, Guard & den nye teleporterende Shadow-Ninja!
   const isGuard = e.type === 'guard';
-  drawLegs(ctx, e.anim, isGuard ? '#2b1616' : '#1b2229', '#11161b');
+  const isShadow = e.type === 'shadowNinja';
+  drawLegs(ctx, e.anim, isShadow ? '#1f1633' : (isGuard ? '#2b1616' : '#1b2229'), '#11161b');
 
-  ctx.fillStyle = isGuard ? '#7a1c1c' : '#343a40';
+  // Lilla/mørk kappe på Shadow-Ninja
+  ctx.fillStyle = isShadow ? '#5f3dc4' : (isGuard ? '#7a1c1c' : '#343a40');
   ctx.beginPath();
-  ctx.moveTo(-5, -45); ctx.lineTo(-18, -22 + Math.sin(e.anim * 8) * 2); ctx.lineTo(-3, -22);
+  ctx.moveTo(-5, -45); ctx.lineTo(-20, -20 + Math.sin(e.anim * 10) * 3); ctx.lineTo(-3, -22);
   ctx.closePath(); ctx.fill();
 
-  ctx.fillStyle = flash ? '#ffffff' : (isGuard ? '#5c1a1a' : '#263038');
+  ctx.fillStyle = flash ? '#ffffff' : (isShadow ? '#261b40' : (isGuard ? '#5c1a1a' : '#263038'));
   ctx.fillRect(-9, -46, 18, 24);
-  if (isGuard) {
-    ctx.strokeStyle = '#d4af57';
+  if (isGuard || isShadow) {
+    ctx.strokeStyle = isShadow ? '#b197fc' : '#d4af57';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(-8, -44, 16, 12);
   }
@@ -224,28 +197,34 @@ export function drawNinja(ctx, e, cx, cy) {
   ctx.fillStyle = '#d4a373';
   ctx.beginPath(); ctx.arc(0, -52, 6, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#14181d'; ctx.fillRect(-4, -52, 10, 5);
-  ctx.fillStyle = isGuard ? '#ff6b6b' : '#74c0fc'; ctx.fillRect(2, -54, 2.5, 1.5);
+  ctx.fillStyle = isShadow ? '#d0bfff' : (isGuard ? '#ff6b6b' : '#74c0fc');
+  ctx.fillRect(2, -54, 2.5, 1.5);
 
-  ctx.fillStyle = isGuard ? '#3b1515' : '#6f4e37';
-  ctx.beginPath(); ctx.moveTo(-18, -55); ctx.lineTo(0, -66); ctx.lineTo(18, -55); ctx.closePath(); ctx.fill();
+  if (!isShadow) {
+    ctx.fillStyle = isGuard ? '#3b1515' : '#6f4e37';
+    ctx.beginPath(); ctx.moveTo(-18, -55); ctx.lineTo(0, -66); ctx.lineTo(18, -55); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.fillStyle = '#5f3dc4';
+    ctx.fillRect(-6, -57, 12, 2.5);
+  }
 
   const swA = e.state === 'attack' ? 0.1 : (e.state === 'windup' ? -1.9 : -0.65);
   ctx.save();
   ctx.translate(3, -38);
   ctx.rotate(swA);
-  ctx.fillStyle = isGuard ? '#5c1a1a' : '#263038';
+  ctx.fillStyle = isShadow ? '#261b40' : (isGuard ? '#5c1a1a' : '#263038');
   ctx.fillRect(-2, -2.5, 13, 5);
   ctx.translate(11, 0);
   ctx.fillStyle = '#1a1d20'; ctx.fillRect(0, -1.8, 9, 3.6);
   ctx.fillStyle = '#d4af57'; ctx.fillRect(8, -4, 2.5, 8);
-  ctx.fillStyle = e.state === 'windup' ? '#ff8787' : '#e9ecef';
+  ctx.fillStyle = e.state === 'windup' ? '#ff8787' : (isShadow ? '#d0bfff' : '#e9ecef');
   ctx.beginPath();
   ctx.moveTo(10.5, -1.8); ctx.lineTo(42, -1); ctx.lineTo(45, 0.5); ctx.lineTo(10.5, 1.8);
   ctx.closePath(); ctx.fill();
   ctx.restore();
 
   if (e.state === 'attack') {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.fillStyle = isShadow ? 'rgba(177, 151, 252, 0.35)' : 'rgba(255, 255, 255, 0.25)';
     ctx.beginPath();
     ctx.moveTo(12, -58); ctx.lineTo(54, -36); ctx.lineTo(44, -12); ctx.lineTo(26, -34);
     ctx.closePath(); ctx.fill();
