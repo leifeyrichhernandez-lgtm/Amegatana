@@ -1,6 +1,7 @@
+```javascript
 import { InputHandler } from './input.js';
 import { World } from './world.js';
-import { Player } from './player.js';
+import { Player, HATS, OUTFITS } from './player.js';
 import { EnemyManager } from './enemies.js';
 import { sfx } from './audio.js';
 
@@ -68,7 +69,7 @@ function drawLanterns(ctx, player, t) {
   }
 }
 
-function drawHUD(nearStatue, nearSmith) {
+function drawHUD(nearStatue, nearSmith, nearTailor) {
   drawLanterns(ctx, player, player.animTime);
 
   const wTitle = `${player.hasDualSword ? 'Dual ' : ''}${player.swordNames[player.swordLevel]}`;
@@ -108,6 +109,22 @@ function drawHUD(nearStatue, nearSmith) {
     ctx.fillStyle = '#ffa94d';
     ctx.font = '14px sans-serif';
     ctx.fillText(msg, canvas.width / 2, canvas.height - 73);
+  } else if (nearTailor) {
+    const nextHat = (player.hatIndex + 1) % HATS.length;
+    const nextOutfit = (player.outfitIndex + 1) % OUTFITS.length;
+    const hatTxt = player.unlockedHats[nextHat]
+      ? `[E] Equip ${HATS[nextHat].name}`
+      : `[E] Buy ${HATS[nextHat].name} (${HATS[nextHat].cost} Frags)`;
+    const outTxt = player.unlockedOutfits[nextOutfit]
+      ? `[W + E] Equip ${OUTFITS[nextOutfit].name}`
+      : `[W + E] Buy ${OUTFITS[nextOutfit].name} (${OUTFITS[nextOutfit].cost} Frags)`;
+    ctx.fillStyle = 'rgba(14, 12, 26, 0.88)';
+    ctx.fillRect(canvas.width / 2 - 270, canvas.height - 105, 540, 42);
+    ctx.strokeStyle = '#9775fa';
+    ctx.strokeRect(canvas.width / 2 - 270, canvas.height - 105, 540, 42);
+    ctx.fillStyle = '#e5dbff';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`Master Tailor — ${hatTxt}   |   ${outTxt}`, canvas.width / 2, canvas.height - 79);
   }
 
   if (player.bannerTimer > 0 && player.bannerText) {
@@ -132,7 +149,7 @@ function drawHUD(nearStatue, nearSmith) {
     ctx.font = '13px Georgia, serif';
     ctx.fillText('Forged in ancient rain, the Amegatana slumbers in rust.', canvas.width / 2, canvas.height - 105);
     ctx.fillText('Gather Sword Fragments and seek the Master Blacksmith.', canvas.width / 2, canvas.height - 85);
-    ctx.fillText('Meditate before Buddha Statues to restore spirit & bind your soul.', canvas.width / 2, canvas.height - 65);
+    ctx.fillText('Climb high above the clouds to find the hidden Master Tailor.', canvas.width / 2, canvas.height - 65);
   }
 }
 
@@ -141,7 +158,7 @@ function loop(now) {
   lastTime = now;
   const dt = Math.min(0.033, Math.max(0.001, rawDt));
 
-  const { nearStatue, nearSmith } = player.update(dt, input, world);
+  const { nearStatue, nearSmith, nearTailor } = player.update(dt, input, world);
   enemies.update(dt, player);
 
   const targetCamX = player.x + player.w / 2 - canvas.width * 0.42;
@@ -155,7 +172,7 @@ function loop(now) {
   world.draw(ctx, camX, camY, canvas.width, canvas.height, player.animTime);
   enemies.draw(ctx, camX, camY, player);
   player.draw(ctx, camX, camY);
-  drawHUD(nearStatue, nearSmith);
+  drawHUD(nearStatue, nearSmith, nearTailor);
 
   input.endFrame();
   requestAnimationFrame(loop);
