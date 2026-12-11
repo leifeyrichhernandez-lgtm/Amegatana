@@ -1,6 +1,20 @@
 import { drawSamurai } from './playerArt.js';
 import { sfx } from './audio.js';
 
+export const HATS = [
+  { name: 'Straw Kasa', cost: 0 },
+  { name: 'Crimson Jingasa', cost: 100 },
+  { name: 'Shadow Ronin Hat', cost: 250 },
+  { name: 'Golden Kabuto', cost: 500 },
+];
+
+export const OUTFITS = [
+  { name: 'Midnight Shinobi', cost: 0 },
+  { name: 'Crimson Ronin', cost: 150 },
+  { name: 'Azure Daimyo', cost: 300 },
+  { name: 'Imperial Gold', cost: 600 },
+];
+
 export class Player {
   constructor(x, y) {
     this.spawnX = x; this.spawnY = y;
@@ -18,8 +32,13 @@ export class Player {
       'Golden Amegatana',
       'Awakened Amegatana',
     ];
-    this.swordCosts =
+    this.swordCosts =;
     this.hasDualSword = false;
+
+    this.hatIndex = 0;
+    this.unlockedHats = [true, false, false, false];
+    this.outfitIndex = 0;
+    this.unlockedOutfits = [true, false, false, false];
 
     this.fragments = 0; this.explainedFragments = false;
 
@@ -90,6 +109,7 @@ export class Player {
     const loreScroll = world.scrolls.find((s) => s.ability === 'lore' && Math.abs((this.x + 14) - s.x) < 48);
     this.readingLore = Boolean(loreScroll && Math.abs(this.vx) < 10 && this.onGround);
 
+    // Smeden (opgrader sværd)
     const nearSmith = Math.abs((this.x + 14) - world.blacksmith.x) < 65 && this.onGround;
     if (nearSmith && input.justPressed.interact && this.swordLevel < 4) {
       const cost = this.swordCosts[this.swordLevel];
@@ -103,14 +123,46 @@ export class Player {
       }
     }
 
-    const nearStatue = world.statues.find((s) => Math.abs((this.x + 14) - s.x) < 55 && this.onGround);
+    // Hemmelig skrædder højt oppe (køb/skift hatte & dragter)
+    const nearTailor = world.tailor && Math.abs((this.x + 14) - world.tailor.x) < 75 && Math.abs((this.y + this.h) - world.tailor.y) < 40 && this.onGround;
+    if (nearTailor && input.justPressed.interact) {
+      if (input.keys.up) {
+        const nextOutfit = (this.outfitIndex + 1) % OUTFITS.length;
+        if (this.unlockedOutfits[nextOutfit]) {
+          this.outfitIndex = nextOutfit;
+          this.bannerText = `Equipped Outfit: ${OUTFITS[nextOutfit].name}`;
+          this.bannerTimer = 3.0;
+        } else if (this.fragments >= OUTFITS[nextOutfit].cost) {
+          this.fragments -= OUTFITS[nextOutfit].cost;
+          this.unlockedOutfits[nextOutfit] = true;
+          this.outfitIndex = nextOutfit;
+          this.bannerText = `Purchased & Equipped: ${OUTFITS[nextOutfit].name}!`;
+          this.bannerTimer = 4.0;
+        }
+      } else {
+        const nextHat = (this.hatIndex + 1) % HATS.length;
+        if (this.unlockedHats[nextHat]) {
+          this.hatIndex = nextHat;
+          this.bannerText = `Equipped Hat: ${HATS[nextHat].name}`;
+          this.bannerTimer = 3.0;
+        } else if (this.fragments >= HATS[nextHat].cost) {
+          this.fragments -= HATS[nextHat].cost;
+          this.unlockedHats[nextHat] = true;
+          this.hatIndex = nextHat;
+          this.bannerText = `Purchased & Equipped: ${HATS[nextHat].name}!`;
+          this.bannerTimer = 4.0;
+        }
+      }
+    }
+
+    const nearStatue = world.statues.find((s) => Math.abs((this.x + 14) - s.x) < 55 && Math.abs((this.y + this.h) - s.y) < 30 && this.onGround);
     if (nearStatue && input.keys.interact && this.dashTimer <= 0) {
       if (!this.isMeditating) sfx.play('meditate');
       this.isMeditating = true; this.vx = 0; this.runTime = 0;
       this.spawnX = nearStatue.x - 14; this.spawnY = nearStatue.y - this.h;
       nearStatue.glow = Math.min(1, nearStatue.glow + dt * 2);
       if (nearStatue.glow >= 0.95) this.hp = this.maxHp;
-      return { nearStatue, nearSmith };
+      return { nearStatue, nearSmith, nearTailor };
     } else {
       this.isMeditating = false;
       world.statues.forEach((s) => (s.glow = Math.max(0, s.glow - dt * 2)));
@@ -119,7 +171,7 @@ export class Player {
     world.scrolls.forEach((sc) => {
       if (sc.ability !== 'lore' && !sc.collected && Math.abs((this.x + 14) - sc.x) < 42 && Math.abs((this.y + 29) - sc.y) < 55) {
         sc.collected = true; this.abilities[sc.ability] = true; sfx.play('pickup');
-        if (sc.ability === 'armor') { this.maxHp = 6; this.hp = 6; }
+        if (sc.ability === 'armor') { this.maxHp = 6; this.hp = 6; this.outfitIndex = 3; this.unlockedOutfits[3] = true; }
         this.bannerText = `Relic Acquired: ${sc.title}`; this.bannerTimer = 4.5;
       }
     });
@@ -155,9 +207,9 @@ export class Player {
         else if (movingDir === 0) this.runTime = Math.max(0, this.runTime - dt * 4);
         else { this.facing = movingDir; this.runTime = 0; }
 
-        this.isNarutoRunning = this.runTime >= 2.0; // 2 seconds until Naruto Sprint!
+        this.isNarutoRunning = this.runTime >= 2.0;
         const targetVx = movingDir * (this.isNarutoRunning ? 435 : 300);
-        this.vx += (targetVx - this.vx) * Math.min(1, dt * 18); // Smooth acceleration flow!
+        this.vx += (targetVx - this.vx) * Math.min(1, dt * 18);
       }
       if (input.justPressed.jump) {
         if (this.onGround) { this.vy = jumpPower; this.onGround = false; sfx.play('jump'); }
@@ -172,49 +224,45 @@ export class Player {
     } else { this.vy += 1650 * dt; }
 
     if (input.justPressed.attack && this.attackTimer <= 0) {
-      this.attackTimer = this.attackDuration; this.shakeTimer = 0.07; this.hitSet.clear(); sfx.play('slash');
-      if (input.keys.up) this.attackDir = 'up';
-      else if (input.keys.down && !this.onGround) this.attackDir = 'down';
-      else { this.attackDir = 'forward'; this.comboStep = this.comboResetTimer > 0 ? (this.comboStep + 1) % 3 : 0; this.comboResetTimer = 0.65; }
-    }
-
-    const slash = this.getSlashBox();
-    world.bambooWalls.forEach((bw) => {
-      if (bw.shake > 0) bw.shake -= dt;
-      if (bw.hp > 0 && slash && !this.hitSet.has(bw) &&
-          slash.x < bw.x + bw.w && slash.x + slash.w > bw.x && slash.y < bw.y + bw.h && slash.y + slash.h > bw.y) {
-        this.hitSet.add(bw); bw.hp -= 1; bw.shake = 0.2; this.shakeTimer = 0.1; sfx.play('parry');
-      }
-    });
-
-    this._moveAndCollide(dt, world);
-    return { nearStatue, nearSmith };
-  }
-
-  _moveAndCollide(dt, world) {
-    const solids = [...world.platforms, ...world.bambooWalls.filter((b) => b.hp > 0)];
-    this.x += this.vx * dt; this.onWall = 0;
-    for (const p of solids) {
-      if (p.h <= 30) continue;
-      if (this.y + this.h > p.y + 6 && this.y < p.y + p.h - 6) {
-        if (this.vx > 0 && this.x + this.w > p.x && this.x < p.x) { this.x = p.x - this.w; this.onWall = 1; }
-        else if (this.vx < 0 && this.x < p.x + p.w && this.x + this.w > p.x + p.w) { this.x = p.x + p.w; this.onWall = -1; }
-      }
-    }
-    const wasAirborne = !this.onGround;
-    this.y += this.vy * dt; this.onGround = false;
-    for (const p of world.platforms) {
-      if (this.vy >= 0 && this.x + this.w > p.x && this.x < p.x + p.w) {
-        if (this.y + this.h >= p.y && this.y + this.h - this.vy * dt <= p.y + 14) {
-          this.y = p.y - this.h; this.vy = 0; this.onGround = true; this.onWall = 0;
-          if (wasAirborne) this.landSquash = 1; // Soft landing knee flex!
-        }
-      }
-    }
-  }
-
-  draw(ctx, cameraX, cameraY) {
-    if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) return;
-    drawSamurai(ctx, this, cameraX, cameraY);
-  }
+this.attackTimer = this.attackDuration; this.shakeTimer = 0.07; this.hitSet.clear(); sfx.play('slash');
+if (input.keys.up) this.attackDir = 'up';
+else if (input.keys.down && !this.onGround) this.attackDir = 'down';
+else { this.attackDir = 'forward'; this.comboStep = this.comboResetTimer > 0 ? (this.comboStep + 1) % 3 : 0; this.comboResetTimer = 0.65; }
+}
+const slash = this.getSlashBox();
+world.bambooWalls.forEach((bw) => {
+if (bw.shake > 0) bw.shake -= dt;
+if (bw.hp > 0 && slash && !this.hitSet.has(bw) &&
+slash.x < bw.x + bw.w && slash.x + slash.w > bw.x && slash.y < bw.y + bw.h && slash.y + slash.h > bw.y) {
+this.hitSet.add(bw); bw.hp -= 1; bw.shake = 0.2; this.shakeTimer = 0.1; sfx.play('parry');
+}
+});
+this._moveAndCollide(dt, world);
+return { nearStatue, nearSmith, nearTailor };
+}
+_moveAndCollide(dt, world) {
+const solids = [...world.platforms, ...world.bambooWalls.filter((b) => b.hp > 0)];
+this.x += this.vx * dt; this.onWall = 0;
+for (const p of solids) {
+if (p.h <= 30) continue;
+if (this.y + this.h > p.y + 6 && this.y < p.y + p.h - 6) {
+if (this.vx > 0 && this.x + this.w > p.x && this.x < p.x) { this.x = p.x - this.w; this.onWall = 1; }
+else if (this.vx < 0 && this.x < p.x + p.w && this.x + this.w > p.x + p.w) { this.x = p.x + p.w; this.onWall = -1; }
+}
+}
+const wasAirborne = !this.onGround;
+this.y += this.vy * dt; this.onGround = false;
+for (const p of world.platforms) {
+if (this.vy >= 0 && this.x + this.w > p.x && this.x < p.x + p.w) {
+if (this.y + this.h >= p.y && this.y + this.h - this.vy * dt <= p.y + 14) {
+this.y = p.y - this.h; this.vy = 0; this.onGround = true; this.onWall = 0;
+if (wasAirborne) this.landSquash = 1;
+}
+}
+}
+}
+draw(ctx, cameraX, cameraY) {
+if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) return;
+drawSamurai(ctx, this, cameraX, cameraY);
+}
 }
