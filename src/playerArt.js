@@ -137,7 +137,9 @@ export function drawSamurai(ctx, p, camX, camY) {
   const naruto = move && p.isNarutoRunning && p.attackTimer <= 0;
   const dash = p.dashTimer > 0;
   const atk = p.attackTimer > 0;
-  const t = atk ? 1 - p.attackTimer / p.attackDuration : 0;
+  const baseDur = p.hasDualSword ? 0.24 : 0.30;
+  const curDur = p.comboStep === 3 ? baseDur * 1.38 : baseDur;
+  const t = atk ? Math.max(0, Math.min(1, 1 - p.attackTimer / curDur)) : 0;
   const sw = atk ? (t < 0.18 ? -0.2 * (t / 0.18) : -0.2 + 1.2 * Math.sin(((t - 0.18) / 0.82) * 1.57)) : 0;
   const cyc = p.animTime * (naruto ? 19 : 11);
   const floatY = p.isMeditating ? -18 + Math.sin(p.animTime * 3.2) * 5 : 0;
@@ -153,7 +155,7 @@ export function drawSamurai(ctx, p, camX, camY) {
   const st = outfitStyles[p.outfitIndex] || outfitStyles[0];
 
   ctx.save();
-  ctx.translate(cx + (atk && !p.hasBow ? Math.max(0, sw) * (p.comboStep === 2 ? 14 : 6) : 0) * face, cy);
+  ctx.translate(cx + (atk && !p.hasBow ? Math.max(0, sw) * (p.comboStep >= 2 ? 14 : 6) : 0) * face, cy);
   ctx.scale(face, 1);
 
   if (dash) {
@@ -251,10 +253,10 @@ export function drawSamurai(ctx, p, camX, camY) {
     else if (p.attackDir === 'down') { shA = -0.8 + sw * 1.9; elA = 0.2; swA = 0.4 + sw * 0.5; }
     else if (p.comboStep === 0) { shA = -2.1 + sw * 2.5; elA = -0.2; swA = -0.5 + sw * 0.6; }
     else if (p.comboStep === 1) { shA = 0.9 - sw * 2.2; elA = -0.3; swA = 0.5 - sw * 0.8; }
-    else { shA = -0.35 + sw * 0.35; elA = -0.8 + sw * 0.8; swA = 0.8 - sw * 0.8; }
-  }
-
-  ctx.save();
+else if (p.comboStep === 2) { shA = -0.35 + sw * 0.35; elA = -0.8 + sw * 0.8; swA = 0.8 - sw * 0.8; }
+else { shA = -2.4 + sw * 2.8; elA = -0.1; swA = -0.6 + sw * 0.8; }
+}
+ctx.save();
 ctx.translate(naruto || dash ? 4 : 0, -42 + bob);
 ctx.rotate(shA);
 ctx.fillStyle = st.trim; ctx.fillRect(-4.5, -2, 9, 7);
@@ -279,16 +281,18 @@ drawBlade(ctx, p.swordLevel);
 }
 ctx.restore();
 if (atk && !p.hasBow && t > 0.12) {
-const al = Math.max(0, Math.min(0.85, (1 - Math.abs(t - 0.5) * 1.6) * 0.85));
-ctx.fillStyle = p.hasDualSword
-? 'rgba(116, 192, 252, ' + al + ')'
-: (p.swordLevel === 0 ? 'rgba(225, 140, 85, ' + al + ')' : 'rgba(140, 245, 255, ' + al + ')');
+const isHeavy = p.comboStep === 3;
+const al = Math.max(0, Math.min(0.92, (1 - Math.abs(t - 0.5) * 1.6) * (isHeavy ? 0.95 : 0.85)));
+ctx.fillStyle = isHeavy
+? 'rgba(255, 212, 59, ' + al + ')'
+: (p.hasDualSword ? 'rgba(116, 192, 252, ' + al + ')' : (p.swordLevel === 0 ? 'rgba(225, 140, 85, ' + al + ')' : 'rgba(140, 245, 255, ' + al + ')'));
 ctx.beginPath();
 if (p.attackDir === 'up') { ctx.moveTo(-45, -36); ctx.lineTo(0, -96); ctx.lineTo(45, -36); ctx.lineTo(0, -68); }
 else if (p.attackDir === 'down') { ctx.moveTo(-45, -20); ctx.lineTo(0, 40); ctx.lineTo(45, -20); ctx.lineTo(0, 12); }
 else if (p.comboStep === 0) { ctx.moveTo(14, -68); ctx.lineTo(68, -42); ctx.lineTo(58, -12); ctx.lineTo(36, -38); }
 else if (p.comboStep === 1) { ctx.moveTo(14, 4); ctx.lineTo(68, -22); ctx.lineTo(58, -52); ctx.lineTo(36, -26); }
-else { ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31); }
+else if (p.comboStep === 2) { ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31); }
+else { ctx.moveTo(12, -78); ctx.lineTo(98, -32); ctx.lineTo(82, 10); ctx.lineTo(34, -32); }
 ctx.closePath();
 ctx.fill();
 }
