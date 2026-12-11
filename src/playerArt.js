@@ -119,6 +119,18 @@ export function drawSamurai(ctx, p, camX, camY) {
     ctx.beginPath(); ctx.arc(s.x - camX, s.y - camY, s.r, 0, Math.PI * 2); ctx.fill();
   }
 
+  for (let i = 0; i < p.arrows.length; i++) {
+    const ar = p.arrows[i];
+    const ax = ar.x - camX;
+    const ay = ar.y - camY;
+    ctx.strokeStyle = '#ffd43b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(ax - Math.sign(ar.vx) * 18, ay);
+    ctx.lineTo(ax + Math.sign(ar.vx) * 8, ay);
+    ctx.stroke();
+  }
+
   const spd = Math.min(1, Math.abs(p.vx) / 300);
   const wall = !p.onGround && p.onWall !== 0;
   const move = p.onGround && spd > 0.05;
@@ -141,7 +153,7 @@ export function drawSamurai(ctx, p, camX, camY) {
   const st = outfitStyles[p.outfitIndex] || outfitStyles[0];
 
   ctx.save();
-  ctx.translate(cx + (atk ? Math.max(0, sw) * (p.comboStep === 2 ? 14 : 6) : 0) * face, cy);
+  ctx.translate(cx + (atk && !p.hasBow ? Math.max(0, sw) * (p.comboStep === 2 ? 14 : 6) : 0) * face, cy);
   ctx.scale(face, 1);
 
   if (dash) {
@@ -172,7 +184,7 @@ export function drawSamurai(ctx, p, camX, camY) {
     return;
   }
 
-  if (p.hasDualSword && !wall) {
+  if (p.hasDualSword && !p.hasBow && !wall) {
     ctx.save();
     ctx.translate(5, -40 + bob);
     ctx.rotate(atk ? -1.4 + sw * 2.2 : (dash || naruto ? 1.45 : -0.35));
@@ -189,14 +201,14 @@ export function drawSamurai(ctx, p, camX, camY) {
 
   const amp = (naruto ? 0.85 : 0.52) * spd;
   const s1 = Math.sin(cyc), s2 = Math.sin(cyc - 0.55);
-  const l1 = wall ? [-0.95, 1.2] : (dash ? [1.05, 0.35] : (!p.onGround ? [0.35, 0.55] : (atk ? [0.5, -0.1] : [-s1 * amp - 0.14 * (1 - spd), Math.max(0.05, s2 * amp * 1.25)])));
-  const l2 = wall ? [-0.35, 0.6] : (dash ? [-0.95, 1.35] : (!p.onGround ? [-0.65, 0.95] : (atk ? [-0.58, 0.5] : [s1 * amp + 0.18 * (1 - spd), Math.max(0.05, -s2 * amp * 1.25)])));
+  const l1 = wall ? [-0.95, 1.2] : (dash ? [1.05, 0.35] : (!p.onGround ? [0.35, 0.55] : (atk && !p.hasBow ? [0.5, -0.1] : [-s1 * amp - 0.14 * (1 - spd), Math.max(0.05, s2 * amp * 1.25)])));
+  const l2 = wall ? [-0.35, 0.6] : (dash ? [-0.95, 1.35] : (!p.onGround ? [-0.65, 0.95] : (atk && !p.hasBow ? [-0.58, 0.5] : [s1 * amp + 0.18 * (1 - spd), Math.max(0.05, -s2 * amp * 1.25)])));
   drawLimb(ctx, 0, -26, l1[0], l1[1], 9, 14, 12, '#10171c', '#151e24', true);
   drawLimb(ctx, 0, -26, l2[0], l2[1], 9, 14, 12, '#182228', '#222f38', true);
 
   ctx.save();
   ctx.translate(0, -26 + bob);
-  ctx.rotate(wall ? -0.16 : (dash ? 0.68 : (naruto ? 0.54 : (atk ? -0.1 + sw * 0.36 : spd * 0.16))));
+  ctx.rotate(wall ? -0.16 : (dash ? 0.68 : (naruto ? 0.54 : (atk && !p.hasBow ? -0.1 + sw * 0.36 : spd * 0.16))));
   ctx.fillStyle = st.coat;
   ctx.beginPath();
   ctx.moveTo(-6, -21); ctx.lineTo(7, -21); ctx.lineTo(6, 4); ctx.lineTo(-8 - spd * 8, 6);
@@ -230,7 +242,11 @@ export function drawSamurai(ctx, p, camX, camY) {
   let shA = dash || naruto ? 1.25 : (move ? -0.15 + Math.sin(cyc) * 0.25 * spd : 0.12);
   let elA = dash || naruto ? 0.1 : -0.65;
   let swA = dash || naruto ? 1.45 : -0.42;
-  if (atk) {
+  if (p.hasBow) {
+    shA = -1.35;
+    elA = -0.15;
+    swA = 0.0;
+  } else if (atk) {
     if (p.attackDir === 'up') { shA = -0.6 - sw * 1.9; elA = -0.3; swA = -0.4 - sw * 0.6; }
     else if (p.attackDir === 'down') { shA = -0.8 + sw * 1.9; elA = 0.2; swA = 0.4 + sw * 0.5; }
     else if (p.comboStep === 0) { shA = -2.1 + sw * 2.5; elA = -0.2; swA = -0.5 + sw * 0.6; }
@@ -239,19 +255,34 @@ export function drawSamurai(ctx, p, camX, camY) {
   }
 
   ctx.save();
-  ctx.translate(naruto || dash ? 4 : 0, -42 + bob);
-  ctx.rotate(shA);
-  ctx.fillStyle = st.trim; ctx.fillRect(-4.5, -2, 9, 7);
-  ctx.fillStyle = '#182228'; ctx.fillRect(-2.6, 4, 5.2, 10);
-  ctx.translate(0, 13); ctx.rotate(elA);
-  ctx.fillStyle = '#222f38'; ctx.fillRect(-2.4, 0, 4.8, 10);
-  ctx.translate(0, 10.5); ctx.rotate(swA);
-  drawBlade(ctx, p.swordLevel);
-  ctx.restore();
-
-  if (atk && t > 0.12) {
-    const al = Math.max(0, Math.min(0.85, (1 - Math.abs(t - 0.5) * 1.6) * 0.85));
-ctx.fillStyle = p.hasDualSword ? 'rgba(116, 192, 252, ' + al + ')' : (p.swordLevel === 0 ? 'rgba(225, 140, 85, ' + al + ')' : 'rgba(140, 245, 255, ' + al + ')');
+ctx.translate(naruto || dash ? 4 : 0, -42 + bob);
+ctx.rotate(shA);
+ctx.fillStyle = st.trim; ctx.fillRect(-4.5, -2, 9, 7);
+ctx.fillStyle = '#182228'; ctx.fillRect(-2.6, 4, 5.2, 10);
+ctx.translate(0, 13); ctx.rotate(elA);
+ctx.fillStyle = '#222f38'; ctx.fillRect(-2.4, 0, 4.8, 10);
+ctx.translate(0, 10.5); ctx.rotate(swA);
+if (p.hasBow) {
+ctx.strokeStyle = '#8c5a32';
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.arc(4, 6, 18, -1.2, 1.2);
+ctx.stroke();
+ctx.strokeStyle = '#f8f9fa';
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.moveTo(10, -10);
+ctx.lineTo(10, 22);
+ctx.stroke();
+} else {
+drawBlade(ctx, p.swordLevel);
+}
+ctx.restore();
+if (atk && !p.hasBow && t > 0.12) {
+const al = Math.max(0, Math.min(0.85, (1 - Math.abs(t - 0.5) * 1.6) * 0.85));
+ctx.fillStyle = p.hasDualSword
+? 'rgba(116, 192, 252, ' + al + ')'
+: (p.swordLevel === 0 ? 'rgba(225, 140, 85, ' + al + ')' : 'rgba(140, 245, 255, ' + al + ')');
 ctx.beginPath();
 if (p.attackDir === 'up') { ctx.moveTo(-45, -36); ctx.lineTo(0, -96); ctx.lineTo(45, -36); ctx.lineTo(0, -68); }
 else if (p.attackDir === 'down') { ctx.moveTo(-45, -20); ctx.lineTo(0, 40); ctx.lineTo(45, -20); ctx.lineTo(0, 12); }
