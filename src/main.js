@@ -79,7 +79,8 @@ function drawHUD(nearStatue, nearSmith, nearTailor) {
   ctx.fillStyle = '#ffd43b';
   ctx.fillText('Sword Fragments: ' + player.fragments, 24, 88);
 
-  const unlocked = [];
+const unlocked = new Array();
+
   if (player.abilities.dash) unlocked.push('Shadow Dash [Shift]');
   if (player.abilities.highJump) unlocked.push('Dragon Leap');
   if (player.abilities.armor) unlocked.push('Dragon Armor');
