@@ -1,222 +1,37 @@
-function drawHumanoidLegs(ctx, anim, col1, col2, scale = 1) {
-  const stride = Math.sin(anim * 9) * 0.45;
-  [-1, 1].forEach((dir, idx) => {
+function drawLegs(ctx, anim, col1, col2) {
+  const s = Math.sin(anim * 9) * 0.45;
+  [-1, 1].forEach((dir, i) => {
     ctx.save();
-    ctx.translate(0, -24 * scale);
-    ctx.rotate(stride * dir);
-    ctx.fillStyle = idx === 0 ? col2 : col1;
-    ctx.beginPath();
-    ctx.roundRect(-3.5 * scale, 0, 7 * scale, 13 * scale, 3);
-    ctx.fill();
-    ctx.translate(0, 12 * scale);
-    ctx.rotate(Math.max(0.05, -stride * dir * 0.6));
-    ctx.fillRect(-2.5 * scale, 0, 5 * scale, 11 * scale);
+    ctx.translate(0, -24);
+    ctx.rotate(s * dir);
+    ctx.fillStyle = i === 0 ? col2 : col1;
+    ctx.fillRect(-3.5, 0, 7, 13);
+    ctx.translate(0, 12);
+    ctx.rotate(Math.max(0.05, -s * dir * 0.6));
+    ctx.fillRect(-2.5, 0, 5, 11);
     ctx.fillStyle = '#d8c3ad';
-    ctx.fillRect(-2 * scale, 10 * scale, 7 * scale, 2.5 * scale);
+    ctx.fillRect(-2, 10, 7, 2.5);
     ctx.restore();
   });
 }
 
-function drawSwordBlade(ctx, len, color, glowColor) {
-  ctx.fillStyle = '#1a1d20';
-  ctx.fillRect(0, -1.8, 11, 3.6);
-  ctx.fillStyle = '#d4af57';
-  ctx.fillRect(10, -4.5, 2.5, 9);
-
-  if (glowColor) {
-    ctx.fillStyle = glowColor;
-    ctx.globalAlpha = 0.28;
-    ctx.beginPath();
-    ctx.moveTo(12, -4.5);
-    ctx.lineTo(15 + len, -3);
-    ctx.lineTo(19 + len, 0.5);
-    ctx.lineTo(12, 4.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(12.5, -2);
-  ctx.lineTo(12.5 + len, -1.2);
-  ctx.lineTo(16 + len, 0.5);
-  ctx.lineTo(12.5, 2);
-  ctx.closePath();
-  ctx.fill();
-}
-
 export function drawNinja(ctx, e, cx, cy) {
-  // Spring over hvis fjenden er langt uden for skærmen
-  if (cx < -160 || cx > ctx.canvas.width + 160 || cy < -160 || cy > ctx.canvas.height + 160) return;
+  if (cx < -140 || cx > ctx.canvas.width + 140) return;
 
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
-  ctx.ellipse(cx, cy, e.w * 0.48, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy, 15, 3.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(cx, cy);
   ctx.scale(e.facing, 1);
-  const flash = e.hurtTimer > 0;
-
-  if (e.type === 'garmadon') {
-    ctx.fillStyle = 'rgba(130, 50, 230, 0.14)';
-    ctx.beginPath();
-    ctx.arc(0, -40, 48, 0, Math.PI * 2);
-    ctx.fill();
-
-    drawHumanoidLegs(ctx, e.anim, '#161124', '#0d0a17', 1.2);
-
-    ctx.fillStyle = '#241442';
-    ctx.beginPath();
-    ctx.moveTo(-8, -56);
-    ctx.lineTo(-28, -10 + Math.sin(e.anim * 8) * 3);
-    ctx.lineTo(-4, -10);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = flash ? '#ffffff' : '#141020';
-    ctx.beginPath();
-    ctx.roundRect(-13, -58, 26, 32, 5);
-    ctx.fill();
-    ctx.strokeStyle = '#9775fa';
-    ctx.lineWidth = 1.6;
-    ctx.strokeRect(-11, -55, 22, 13);
-    ctx.strokeRect(-11, -39, 22, 10);
-
-    ctx.fillStyle = '#09070f';
-    ctx.beginPath();
-    ctx.arc(0, -66, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ff2a2a';
-    ctx.fillRect(2, -68, 4.5, 2.5);
-
-    ctx.fillStyle = '#221836';
-    ctx.beginPath();
-    ctx.moveTo(-18, -68);
-    ctx.quadraticCurveTo(0, -84, 18, -68);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#fcc419';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(-6, -77);
-    ctx.lineTo(-16, -93);
-    ctx.moveTo(6, -77);
-    ctx.lineTo(16, -93);
-    ctx.stroke();
-
-    const atk = e.state === 'attack';
-    const wind = e.state === 'windup';
-    const arms = [
-      { x: -4, y: -52, a: atk ? 0.12 : (wind ? -1.5 : -0.55), col: '#d0bfff', glow: '#9775fa' },
-      { x: 6, y: -50, a: atk ? -0.18 : (wind ? -1.8 : -0.9), col: '#ffc9c9', glow: '#ff6b6b' },
-      { x: -3, y: -38, a: atk ? 0.32 : (wind ? -1.2 : -0.25), col: '#d0bfff', glow: '#9775fa' },
-      { x: 6, y: -36, a: atk ? 0.02 : (wind ? -1.6 : -0.7), col: '#ffc9c9', glow: '#ff6b6b' },
-    ];
-    for (let i = 0; i < arms.length; i++) {
-      const arm = arms[i];
-      ctx.save();
-      ctx.translate(arm.x, arm.y);
-      ctx.rotate(arm.a);
-      ctx.fillStyle = '#1d1630';
-      ctx.beginPath();
-      ctx.roundRect(-2, -3, 16, 6, 3);
-      ctx.fill();
-      ctx.translate(14, 0);
-      drawSwordBlade(ctx, 42, arm.col, arm.glow);
-      ctx.restore();
-    }
-
-    if (atk) {
-      ctx.fillStyle = 'rgba(177, 151, 252, 0.35)';
-      ctx.beginPath();
-      ctx.arc(16, -42, 68, -0.9, 0.9);
-      ctx.lineTo(16, -42);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-    return;
-  }
-
-  if (e.type === 'samuraiBoss') {
-    drawHumanoidLegs(ctx, e.anim, '#2b1212', '#1a0b0b', 1.18);
-
-    ctx.fillStyle = '#380c0c';
-    ctx.beginPath();
-    ctx.moveTo(-8, -56);
-    ctx.lineTo(-26, -10 + Math.sin(e.anim * 7) * 2.5);
-    ctx.lineTo(-4, -10);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = flash ? '#ffffff' : '#8c1d1d';
-    ctx.beginPath();
-    ctx.roundRect(-12, -57, 24, 31, 4);
-    ctx.fill();
-    ctx.strokeStyle = '#fcc419';
-    ctx.lineWidth = 1.5;
-    for (let y = -52; y <= -34; y += 6) {
-      ctx.beginPath();
-      ctx.moveTo(-11, y);
-      ctx.lineTo(11, y);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = '#6b1414';
-    ctx.fillRect(-16, -56, 8, 17);
-    ctx.strokeRect(-16, -56, 8, 17);
-
-    ctx.fillStyle = '#d4a373';
-    ctx.beginPath();
-    ctx.arc(0, -65, 7.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#5c1111';
-    ctx.fillRect(-2, -65, 9, 6);
-    ctx.fillStyle = '#ffd43b';
-    ctx.fillRect(3, -67, 3, 1.8);
-
-    ctx.fillStyle = '#1b1f24';
-    ctx.beginPath();
-    ctx.moveTo(-17, -66);
-    ctx.quadraticCurveTo(0, -82, 17, -66);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#ffd43b';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.arc(3, -78, 9, 0.25, Math.PI - 0.25);
-    ctx.stroke();
-
-    const swAngle = e.state === 'attack' ? 0.05 : (e.state === 'windup' ? -2.2 : -0.75);
-    ctx.save();
-    ctx.translate(4, -46);
-    ctx.rotate(swAngle);
-    ctx.fillStyle = '#6b1414';
-    ctx.beginPath();
-    ctx.roundRect(-2, -3, 16, 6, 3);
-    ctx.fill();
-    ctx.translate(14, 0);
-    drawSwordBlade(ctx, 50, '#f8f9fa', e.state === 'windup' ? '#ffd43b' : '#ff6b6b');
-    ctx.restore();
-
-    if (e.state === 'attack') {
-      ctx.fillStyle = 'rgba(255, 107, 107, 0.35)';
-      ctx.beginPath();
-      ctx.arc(14, -44, 74, -0.75, 0.75);
-      ctx.lineTo(14, -44);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-    return;
-  }
 
   const isGuard = e.type === 'guard';
-  drawHumanoidLegs(ctx, e.anim, isGuard ? '#2b1616' : '#1b2229', '#11161b', 1.0);
+  const flash = e.hurtTimer > 0;
+  drawLegs(ctx, e.anim, isGuard ? '#2b1616' : '#1b2229', '#11161b');
 
+  // Kappe / tørklæde der blafrer bagud
   ctx.fillStyle = isGuard ? '#7a1c1c' : '#343a40';
   ctx.beginPath();
   ctx.moveTo(-5, -45);
@@ -225,16 +40,16 @@ export function drawNinja(ctx, e, cx, cy) {
   ctx.closePath();
   ctx.fill();
 
+  // Overkrop & rustningsplade
   ctx.fillStyle = flash ? '#ffffff' : (isGuard ? '#5c1a1a' : '#263038');
-  ctx.beginPath();
-  ctx.roundRect(-9, -46, 18, 24, 4);
-  ctx.fill();
+  ctx.fillRect(-9, -46, 18, 24);
   if (isGuard) {
     ctx.strokeStyle = '#d4af57';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(-8, -44, 16, 12);
   }
 
+  // Hoved, ninja-maske, glødende øjne & hat
   ctx.fillStyle = '#d4a373';
   ctx.beginPath();
   ctx.arc(0, -52, 6, 0, Math.PI * 2);
@@ -247,27 +62,40 @@ export function drawNinja(ctx, e, cx, cy) {
   ctx.fillStyle = isGuard ? '#3b1515' : '#6f4e37';
   ctx.beginPath();
   ctx.moveTo(-18, -55);
-  ctx.quadraticCurveTo(0, -67, 18, -55);
+  ctx.lineTo(0, -66);
+  ctx.lineTo(18, -55);
   ctx.closePath();
   ctx.fill();
 
+  // Arm & Katana
   const swA = e.state === 'attack' ? 0.1 : (e.state === 'windup' ? -1.9 : -0.65);
   ctx.save();
   ctx.translate(3, -38);
   ctx.rotate(swA);
   ctx.fillStyle = isGuard ? '#5c1a1a' : '#263038';
-  ctx.beginPath();
-  ctx.roundRect(-2, -2.5, 13, 5, 2.5);
-  ctx.fill();
+  ctx.fillRect(-2, -2.5, 13, 5);
   ctx.translate(11, 0);
-  drawSwordBlade(ctx, 34, '#e9ecef', e.state === 'windup' ? '#ff6b6b' : null);
+  ctx.fillStyle = '#1a1d20';
+  ctx.fillRect(0, -1.8, 9, 3.6);
+  ctx.fillStyle = '#d4af57';
+  ctx.fillRect(8, -4, 2.5, 8);
+  ctx.fillStyle = e.state === 'windup' ? '#ff8787' : '#e9ecef';
+  ctx.beginPath();
+  ctx.moveTo(10.5, -1.8);
+  ctx.lineTo(42, -1);
+  ctx.lineTo(45, 0.5);
+  ctx.lineTo(10.5, 1.8);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 
   if (e.state === 'attack') {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
     ctx.beginPath();
-    ctx.arc(8, -36, 48, -0.8, 0.8);
-    ctx.lineTo(8, -36);
+    ctx.moveTo(12, -58);
+    ctx.lineTo(54, -36);
+    ctx.lineTo(44, -12);
+    ctx.lineTo(26, -34);
     ctx.closePath();
     ctx.fill();
   }
