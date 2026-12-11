@@ -1,4 +1,3 @@
-```javascript
 import { InputHandler } from './input.js';
 import { World } from './world.js';
 import { Player, HATS, OUTFITS } from './player.js';
@@ -72,13 +71,13 @@ function drawLanterns(ctx, player, t) {
 function drawHUD(nearStatue, nearSmith, nearTailor) {
   drawLanterns(ctx, player, player.animTime);
 
- const wTitle = `${player.hasDualSword ? 'Dual ' : ''}${player.swordNames[player.swordLevel]}`;
+  const wTitle = (player.hasDualSword ? 'Dual ' : '') + player.swordNames[player.swordLevel];
   ctx.fillStyle = '#f1f3f5';
   ctx.font = 'bold 14px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`Weapon: ${wTitle}`, 24, 68);
+  ctx.fillText('Weapon: ' + wTitle, 24, 68);
   ctx.fillStyle = '#ffd43b';
-  ctx.fillText(`Sword Fragments: ${player.fragments}`, 24, 88);
+  ctx.fillText('Sword Fragments: ' + player.fragments, 24, 88);
 
   const unlocked = [];
   if (player.abilities.dash) unlocked.push('Shadow Dash [Shift]');
@@ -88,7 +87,7 @@ function drawHUD(nearStatue, nearSmith, nearTailor) {
   if (unlocked.length) {
     ctx.fillStyle = '#a5d8ff';
     ctx.font = '13px sans-serif';
-    ctx.fillText(`Relics: ${unlocked.join('  •  ')}`, 24, 108);
+    ctx.fillText('Relics: ' + unlocked.join('  •  '), 24, 108);
   }
 
   ctx.textAlign = 'center';
@@ -102,7 +101,7 @@ function drawHUD(nearStatue, nearSmith, nearTailor) {
     const cost = player.swordLevel < 4 ? player.swordCosts[player.swordLevel] : 0;
     const nextName = player.swordLevel < 4 ? player.swordNames[player.swordLevel + 1] : '';
     const msg = player.swordLevel < 4
-      ? `Press [E] to Forge ${nextName} (${cost} Fragments)`
+      ? 'Press [E] to Forge ' + nextName + ' (' + cost + ' Fragments)'
       : 'Amegatana is Fully Awakened!';
     ctx.fillStyle = 'rgba(10,16,22,0.82)';
     ctx.fillRect(canvas.width / 2 - 220, canvas.height - 95, 440, 34);
@@ -113,18 +112,18 @@ function drawHUD(nearStatue, nearSmith, nearTailor) {
     const nextHat = (player.hatIndex + 1) % HATS.length;
     const nextOutfit = (player.outfitIndex + 1) % OUTFITS.length;
     const hatTxt = player.unlockedHats[nextHat]
-      ? `[E] Equip ${HATS[nextHat].name}`
-      : `[E] Buy ${HATS[nextHat].name} (${HATS[nextHat].cost} Frags)`;
+      ? '[E] Equip ' + HATS[nextHat].name
+      : '[E] Buy ' + HATS[nextHat].name + ' (' + HATS[nextHat].cost + ' Frags)';
     const outTxt = player.unlockedOutfits[nextOutfit]
-      ? `[W + E] Equip ${OUTFITS[nextOutfit].name}`
-      : `[W + E] Buy ${OUTFITS[nextOutfit].name} (${OUTFITS[nextOutfit].cost} Frags)`;
+      ? '[W + E] Equip ' + OUTFITS[nextOutfit].name
+      : '[W + E] Buy ' + OUTFITS[nextOutfit].name + ' (' + OUTFITS[nextOutfit].cost + ' Frags)';
     ctx.fillStyle = 'rgba(14, 12, 26, 0.88)';
     ctx.fillRect(canvas.width / 2 - 270, canvas.height - 105, 540, 42);
     ctx.strokeStyle = '#9775fa';
     ctx.strokeRect(canvas.width / 2 - 270, canvas.height - 105, 540, 42);
     ctx.fillStyle = '#e5dbff';
     ctx.font = '13px sans-serif';
-    ctx.fillText(`Master Tailor — ${hatTxt}   |   ${outTxt}`, canvas.width / 2, canvas.height - 79);
+    ctx.fillText('Master Tailor — ' + hatTxt + '   |   ' + outTxt, canvas.width / 2, canvas.height - 79);
   }
 
   if (player.bannerTimer > 0 && player.bannerText) {
