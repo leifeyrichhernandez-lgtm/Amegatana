@@ -31,7 +31,7 @@ export function drawNinja(ctx, e, cx, cy) {
   const flash = e.hurtTimer > 0;
   drawLegs(ctx, e.anim, isGuard ? '#2b1616' : '#1b2229', '#11161b');
 
-  // Kappe / tørklæde der blafrer bagud
+  // Kappe / tørklæde
   ctx.fillStyle = isGuard ? '#7a1c1c' : '#343a40';
   ctx.beginPath();
   ctx.moveTo(-5, -45);
