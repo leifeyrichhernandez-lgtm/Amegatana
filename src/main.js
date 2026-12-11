@@ -72,7 +72,7 @@ function drawLanterns(ctx, player, t) {
 function drawHUD(nearStatue, nearSmith, nearTailor) {
   drawLanterns(ctx, player, player.animTime);
 
-  const wTitle = `{player.hasDualSword ? 'Dual ' : ''}${player.swordNames[player.swordLevel]}`;
+ const wTitle = `${player.hasDualSword ? 'Dual ' : ''}${player.swordNames[player.swordLevel]}`;
   ctx.fillStyle = '#f1f3f5';
   ctx.font = 'bold 14px Georgia, serif';
   ctx.textAlign = 'left';
