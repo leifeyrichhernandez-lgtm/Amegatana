@@ -1,4 +1,3 @@
-```javascript
 import { sfx } from './audio.js';
 import { drawNinja } from './enemyArt.js';
 
@@ -24,15 +23,12 @@ export class EnemyManager {
       this._make('guard', 17500, 482, 17100, 18100),
       this._make('guard', 20100, 482, 19650, 20700),
 
-      // MINIBOSSER
       this._make('garmadon', 2740, -552, 2410, 2930),
       this._make('samuraiBoss', 4120, 168, 3810, 4390),
       this._make('sasukeBoss', 8220, 138, 7710, 8500),
-
-      // KÆMPE SLUTBOSS (3x SÅ STOR SOM SPILLEREN = 176px høj!)
       this._make('finalBoss', 23350, 364, 22220, 23900)
     ];
-    this.drops = [];
+    this.drops = new Array();
     this.finalBossKilled = null;
   }
 
@@ -85,7 +81,6 @@ export class EnemyManager {
         e.timer = 0.24;
       }
 
-      // Træf med pile fra Buen
       for (let i = player.arrows.length - 1; i >= 0; i--) {
         const ar = player.arrows[i];
         if (ar.x > e.x && ar.x < e.x + e.w && ar.y > e.y && ar.y < e.y + e.h) {
@@ -101,7 +96,6 @@ export class EnemyManager {
       }
       if (e.hp <= 0) continue;
 
-      // Træf med sværd
       if (slash && !player.hitSet.has(e) &&
           slash.x < e.x + e.w && slash.x + slash.w > e.x &&
           slash.y < e.y + e.h && slash.y + slash.h > e.y) {
