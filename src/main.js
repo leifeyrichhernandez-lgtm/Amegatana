@@ -23,7 +23,6 @@ const enemies = new EnemyManager();
 let cameraX = 0;
 let cameraY = 0;
 let lastTime = performance.now();
-let fps = 60;
 
 function drawLanterns(ctx, player, t) {
   const lowHp = player.hp === 1;
@@ -72,10 +71,11 @@ function drawLanterns(ctx, player, t) {
 function drawHUD(nearStatue, nearSmith) {
   drawLanterns(ctx, player, player.animTime);
 
+  const wTitle = `${player.hasDualSword ? 'Dual ' : ''}${player.swordNames[player.swordLevel]}`;
   ctx.fillStyle = '#f1f3f5';
   ctx.font = 'bold 14px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`Weapon: ${player.swordNames[player.swordLevel]}`, 24, 68);
+  ctx.fillText(`Weapon: ${wTitle}`, 24, 68);
   ctx.fillStyle = '#ffd43b';
   ctx.fillText(`Sword Fragments: ${player.fragments}`, 24, 88);
 
@@ -83,6 +83,7 @@ function drawHUD(nearStatue, nearSmith) {
   if (player.abilities.dash) unlocked.push('Shadow Dash [Shift]');
   if (player.abilities.highJump) unlocked.push('Dragon Leap');
   if (player.abilities.armor) unlocked.push('Dragon Armor');
+  if (player.hasDualSword) unlocked.push('Dual Amegatana');
   if (unlocked.length) {
     ctx.fillStyle = '#a5d8ff';
     ctx.font = '13px sans-serif';
@@ -97,12 +98,13 @@ function drawHUD(nearStatue, nearSmith) {
     ctx.font = '14px sans-serif';
     ctx.fillText('Hold [E] to Meditate & Save at Buddha Statue', canvas.width / 2, canvas.height - 73);
   } else if (nearSmith) {
-    const cost = player.swordLevel === 0 ? 50 : (player.swordLevel === 1 ? 150 : 0);
-    const msg = player.swordLevel < 2
-      ? `Press [E] to Reforge Amegatana (${cost} Fragments)`
+    const cost = player.swordLevel < 4 ? player.swordCosts[player.swordLevel] : 0;
+    const nextName = player.swordLevel < 4 ? player.swordNames[player.swordLevel + 1] : '';
+    const msg = player.swordLevel < 4
+      ? `Press [E] to Forge ${nextName} (${cost} Fragments)`
       : 'Amegatana is Fully Awakened!';
     ctx.fillStyle = 'rgba(10,16,22,0.82)';
-    ctx.fillRect(canvas.width / 2 - 200, canvas.height - 95, 400, 34);
+    ctx.fillRect(canvas.width / 2 - 220, canvas.height - 95, 440, 34);
     ctx.fillStyle = '#ffa94d';
     ctx.font = '14px sans-serif';
     ctx.fillText(msg, canvas.width / 2, canvas.height - 73);
