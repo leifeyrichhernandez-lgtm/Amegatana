@@ -1,10 +1,9 @@
-```javascript
 import { drawWorld } from './worldArt.js';
 
 export class World {
   constructor() {
     this.platforms = [
-      // Bund-terræn (udvidet hele vejen ud til x = 12000)
+      // Bund-terræn (x = -120 til 12000)
       { x: -120, y: 540, w: 920, h: 240, type: 'ground' },
       { x: 860, y: 510, w: 680, h: 270, type: 'ground' },
       { x: 1620, y: 540, w: 860, h: 240, type: 'ground' },
@@ -33,7 +32,7 @@ export class World {
       { x: 2020, y: -370, w: 260, h: 24, type: 'roof' },
       { x: 2380, y: -480, w: 580, h: 30, type: 'roof' },
 
-      // HEMMELIG HIMMEL-RUTE HELT OP I SKYERNE (y = -620 helt op til y = -1750!)
+      // Hemmelig himmel-rute op til Skrædderen (y = -1750)
       { x: 2080, y: -620, w: 220, h: 24, type: 'roof' },
       { x: 1740, y: -760, w: 220, h: 24, type: 'roof' },
       { x: 2060, y: -900, w: 220, h: 24, type: 'roof' },
@@ -42,7 +41,6 @@ export class World {
       { x: 2440, y: -1320, w: 220, h: 24, type: 'roof' },
       { x: 2780, y: -1460, w: 220, h: 24, type: 'roof' },
       { x: 3120, y: -1600, w: 220, h: 24, type: 'roof' },
-      // Hemmeligt tempel-plateau på toppen (Skrædderen med hatte & dragter!)
       { x: 3360, y: -1750, w: 560, h: 32, type: 'roof' },
 
       // Østlige højdedrag (Kenshi-arena)
@@ -66,7 +64,7 @@ export class World {
       // Sasuke-miniboss arena (Uchiha Ren)
       { x: 7680, y: 210, w: 860, h: 32, type: 'roof' },
 
-      // Fjerneste østlige pagode-tårne (x = 8800 til 11900)
+      // Fjerneste østlige pagode-tårne
       { x: 8820, y: 370, w: 280, h: 24, type: 'roof' },
       { x: 9220, y: 220, w: 280, h: 24, type: 'roof' },
       { x: 9620, y: 80, w: 300, h: 24, type: 'roof' },
@@ -81,7 +79,7 @@ export class World {
       { x: 3740, y: 40, w: 36, h: 230, type: 'wall' },
       { x: 5560, y: 210, w: 36, h: 300, type: 'wall' },
       { x: 7640, y: 20, w: 36, h: 220, type: 'wall' },
-      { x: 9980, y: -240, w: 36, h: 220, type: 'wall' },
+      { x: 9980, y: -240, w: 36, h: 220, type: 'wall' }
     ];
 
     this.bambooWalls = [
@@ -90,7 +88,7 @@ export class World {
       { x: 3530, y: 390, w: 28, h: 150, hp: 4, maxHp: 4, shake: 0 },
       { x: 5280, y: 390, w: 28, h: 150, hp: 5, maxHp: 5, shake: 0 },
       { x: 7180, y: 390, w: 28, h: 150, hp: 5, maxHp: 5, shake: 0 },
-      { x: 9420, y: 390, w: 28, h: 150, hp: 6, maxHp: 6, shake: 0 },
+      { x: 9420, y: 390, w: 28, h: 150, hp: 6, maxHp: 6, shake: 0 }
     ];
 
     this.statues = [
@@ -101,7 +99,7 @@ export class World {
       { x: 3640, y: 540, glow: 0 },
       { x: 5720, y: 500, glow: 0 },
       { x: 7620, y: 520, glow: 0 },
-      { x: 9920, y: 510, glow: 0 },
+      { x: 9920, y: 510, glow: 0 }
     ];
 
     this.blacksmith = { x: 470, y: 540 };
@@ -111,7 +109,7 @@ export class World {
       { x: 260, y: 515, ability: 'lore', title: 'Legend of the Amegatana' },
       { x: 1850, y: 195, ability: 'dash', title: 'Shadow Dash Scroll', collected: false },
       { x: 2870, y: -505, ability: 'highJump', title: 'Dragon Leap Scroll', collected: false },
-      { x: 4320, y: 215, ability: 'armor', title: 'Imperial Dragon Armor', collected: false },
+      { x: 4320, y: 215, ability: 'armor', title: 'Imperial Dragon Armor', collected: false }
     ];
 
     this.chests = [
@@ -126,7 +124,7 @@ export class World {
       { x: 6420, y: 476, amount: 180, opened: false },
       { x: 8460, y: 496, amount: 250, opened: false },
       { x: 10180, y: -84, amount: 300, opened: false },
-      { x: 11780, y: 116, amount: 400, opened: false },
+      { x: 11780, y: 116, amount: 400, opened: false }
     ];
   }
 
