@@ -127,6 +127,14 @@ export function drawSamurai(ctx, p, camX, camY) {
   const bob = p.isMeditating ? floatY : (dash || wall ? 0 : (move ? Math.sin(cyc * 2) * -2.2 * spd : Math.sin(p.animTime * 2.5) * 1.1) + p.landSquash * 4);
   const face = wall ? p.onWall : p.facing;
 
+  const outfitStyles = [
+    { coat: '#1b262e', trim: '#2c3d47', belt: '#9e2a2a' },
+    { coat: '#7a1c1c', trim: '#f08c00', belt: '#1b262e' },
+    { coat: '#184e77', trim: '#74c0fc', belt: '#ffd43b' },
+    { coat: '#7a1c1c', trim: '#fcc419', belt: '#ffd43b' },
+  ];
+  const st = outfitStyles[p.outfitIndex] || outfitStyles;
+
   ctx.save();
   ctx.translate(cx + (atk ? Math.max(0, sw) * (p.comboStep === 2 ? 14 : 6) : 0) * face, cy);
   ctx.scale(face, 1);
@@ -147,11 +155,11 @@ export function drawSamurai(ctx, p, camX, camY) {
     ctx.translate(0, floatY);
     ctx.fillStyle = '#141d22';
     ctx.beginPath(); ctx.ellipse(0, -6, 19, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = p.abilities.armor ? '#7a1c1c' : '#1c2830';
+    ctx.fillStyle = st.coat;
     ctx.fillRect(-8, -28, 16, 22);
     ctx.fillStyle = '#d4b494';
     ctx.beginPath(); ctx.arc(0, -34, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = p.abilities.armor ? '#ffd43b' : '#74c0fc';
+    ctx.fillStyle = p.outfitIndex === 3 ? '#ffd43b' : '#74c0fc';
     ctx.fillRect(1.8, -34.5, 3, 1.5);
     ctx.fillStyle = '#7c5d38';
     ctx.beginPath(); ctx.moveTo(-23, -38); ctx.lineTo(0, -49); ctx.lineTo(23, -38); ctx.closePath(); ctx.fill();
@@ -159,11 +167,6 @@ export function drawSamurai(ctx, p, camX, camY) {
     return;
   }
 
-  const gold = p.abilities.armor;
-  const coat = gold ? '#7a1c1c' : '#1b262e';
-  const trim = gold ? '#fcc419' : '#2c3d47';
-
-  // Andet sværd i bagerste hånd når Dobbel Amegatana er låst op
   if (p.hasDualSword && !wall) {
     ctx.save();
     ctx.translate(5, -40 + bob);
@@ -185,18 +188,34 @@ export function drawSamurai(ctx, p, camX, camY) {
   ctx.save();
   ctx.translate(0, -26 + bob);
   ctx.rotate(wall ? -0.16 : (dash ? 0.68 : (naruto ? 0.54 : (atk ? -0.1 + sw * 0.36 : spd * 0.16))));
-  ctx.fillStyle = coat;
+  ctx.fillStyle = st.coat;
   ctx.beginPath();
   ctx.moveTo(-6, -21); ctx.lineTo(7, -21); ctx.lineTo(6, 4); ctx.lineTo(-8 - spd * 8, 6);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = trim; ctx.fillRect(-6, -15, 12, 2);
-  ctx.fillStyle = '#9e2a2a'; ctx.fillRect(-7, -4, 14, 3.8);
+  ctx.fillStyle = st.trim; ctx.fillRect(-6, -15, 12, 2);
+  ctx.fillStyle = st.belt; ctx.fillRect(-7, -4, 14, 3.8);
   ctx.fillStyle = '#d4b494';
   ctx.beginPath(); ctx.arc(0, -27, 5.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = dash || naruto ? '#ffffff' : (gold ? '#ffd43b' : '#74c0fc');
+  ctx.fillStyle = dash || naruto ? '#ffffff' : (p.outfitIndex === 3 ? '#ffd43b' : '#74c0fc');
   ctx.fillRect(2, -28, 2.8, 1.4);
-  ctx.fillStyle = '#7c5d38';
-  ctx.beginPath(); ctx.moveTo(-24, -30); ctx.lineTo(0, -43); ctx.lineTo(24, -30); ctx.closePath(); ctx.fill();
+
+  if (p.hatIndex === 1) {
+    ctx.fillStyle = '#9e2a2a';
+    ctx.beginPath(); ctx.moveTo(-22, -30); ctx.lineTo(0, -40); ctx.lineTo(22, -30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd43b'; ctx.fillRect(-4, -36, 8, 2);
+  } else if (p.hatIndex === 2) {
+    ctx.fillStyle = '#14181d';
+    ctx.beginPath(); ctx.moveTo(-26, -29); ctx.lineTo(0, -44); ctx.lineTo(26, -29); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c92a2a'; ctx.fillRect(-14, -31, 28, 2);
+  } else if (p.hatIndex === 3) {
+    ctx.fillStyle = '#1b1f24';
+    ctx.beginPath(); ctx.moveTo(-16, -29); ctx.lineTo(0, -44); ctx.lineTo(16, -29); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(3, -41, 8, 0.25, Math.PI - 0.25); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#7c5d38';
+    ctx.beginPath(); ctx.moveTo(-24, -30); ctx.lineTo(0, -43); ctx.lineTo(24, -30); ctx.closePath(); ctx.fill();
+  }
   ctx.restore();
 
   let shA = dash || naruto ? 1.25 : (move ? -0.15 + Math.sin(cyc) * 0.25 * spd : 0.12);
@@ -213,7 +232,7 @@ export function drawSamurai(ctx, p, camX, camY) {
   ctx.save();
   ctx.translate(naruto || dash ? 4 : 0, -42 + bob);
   ctx.rotate(shA);
-  ctx.fillStyle = trim; ctx.fillRect(-4.5, -2, 9, 7);
+  ctx.fillStyle = st.trim; ctx.fillRect(-4.5, -2, 9, 7);
   ctx.fillStyle = '#182228'; ctx.fillRect(-2.6, 4, 5.2, 10);
   ctx.translate(0, 13); ctx.rotate(elA);
   ctx.fillStyle = '#222f38'; ctx.fillRect(-2.4, 0, 4.8, 10);
@@ -223,15 +242,14 @@ export function drawSamurai(ctx, p, camX, camY) {
 
   if (atk && t > 0.12) {
     const al = Math.max(0, Math.min(0.85, (1 - Math.abs(t - 0.5) * 1.6) * 0.85));
-    ctx.fillStyle = p.hasDualSword ? `rgba(116, 192, 252, ${al})` : (p.swordLevel === 0 ? `rgba(225, 140, 85, ${al})` : `rgba(140, 245, 255, ${al})`);
-    ctx.beginPath();
-    if (p.attackDir === 'up') { ctx.moveTo(-45, -36); ctx.lineTo(0, -96); ctx.lineTo(45, -36); ctx.lineTo(0, -68); }
-    else if (p.attackDir === 'down') { ctx.moveTo(-45, -20); ctx.lineTo(0, 40); ctx.lineTo(45, -20); ctx.lineTo(0, 12); }
-    else if (p.comboStep === 0) { ctx.moveTo(14, -68); ctx.lineTo(68, -42); ctx.lineTo(58, -12); ctx.lineTo(36, -38); }
-    else if (p.comboStep === 1) { ctx.moveTo(14, 4); ctx.lineTo(68, -22); ctx.lineTo(58, -52); ctx.lineTo(36, -26); }
-    else { ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31); }
-    ctx.closePath(); ctx.fill();
-  }
-
-  ctx.restore();
+ctx.fillStyle = p.hasDualSword ? rgba(116, 192, 252, ${al}) : (p.swordLevel === 0 ? rgba(225, 140, 85, ${al}) : rgba(140, 245, 255, ${al}));
+ctx.beginPath();
+if (p.attackDir === 'up') { ctx.moveTo(-45, -36); ctx.lineTo(0, -96); ctx.lineTo(45, -36); ctx.lineTo(0, -68); }
+else if (p.attackDir === 'down') { ctx.moveTo(-45, -20); ctx.lineTo(0, 40); ctx.lineTo(45, -20); ctx.lineTo(0, 12); }
+else if (p.comboStep === 0) { ctx.moveTo(14, -68); ctx.lineTo(68, -42); ctx.lineTo(58, -12); ctx.lineTo(36, -38); }
+else if (p.comboStep === 1) { ctx.moveTo(14, 4); ctx.lineTo(68, -22); ctx.lineTo(58, -52); ctx.lineTo(36, -26); }
+else { ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31); }
+ctx.closePath(); ctx.fill();
+}
+ctx.restore();
 }
