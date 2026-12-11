@@ -32,7 +32,8 @@ export class Player {
       'Golden Amegatana',
       'Awakened Amegatana',
     ];
-    this.swordCosts =;
+    this.swordCosts = new Array(50, 150, 400, 800);
+
     this.hasDualSword = false;
 
     this.hatIndex = 0;
