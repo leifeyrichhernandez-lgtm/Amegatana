@@ -133,7 +133,8 @@ export function drawSamurai(ctx, p, camX, camY) {
     { coat: '#184e77', trim: '#74c0fc', belt: '#ffd43b' },
     { coat: '#7a1c1c', trim: '#fcc419', belt: '#ffd43b' },
   ];
-  const st = outfitStyles[p.outfitIndex] || outfitStyles;
+  const st = outfitStyles[p.outfitIndex] || outfitStyles[0];
+
 
   ctx.save();
   ctx.translate(cx + (atk ? Math.max(0, sw) * (p.comboStep === 2 ? 14 : 6) : 0) * face, cy);
