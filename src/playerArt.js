@@ -54,17 +54,20 @@ function drawScarf(ctx, p, bob, dash, wall, naruto) {
   ctx.fillStyle = '#9e2a2a';
   ctx.fillRect(nx - 5, ny - 2.5, 11, 5.5);
 
-  const len = dash ? 74 : (naruto ? 68 : 46 + spd * 14);
+  const len = dash ? 78 : (naruto ? 72 : 48 + spd * 14);
   const dx = dash || naruto ? -1 : (wall ? -0.35 : -0.22 - spd * 0.68);
   const dy = dash || naruto ? -0.05 : (fall ? -0.82 : (rise ? 0.65 : 0.72 - spd * 0.68));
   const m = Math.hypot(dx, dy) || 1;
   const ux = dx / m, uy = dy / m, px = -uy, py = ux;
-  const segs = 8, sl = len / segs, freq = 6 + spd * 11, amp = dash ? 5.5 : 1.6 + spd * 4.8;
+  const segs = 40;
+  const sl = len / segs;
+  const freq = 6 + spd * 11;
+  const amp = dash ? 5.5 : 1.6 + spd * 4.8;
   const pts = [{ x: nx - 2, y: ny }];
 
   for (let i = 1; i <= segs; i++) {
     const r = i / segs;
-    const w = Math.sin(p.animTime * freq - i * 0.8) * amp * r;
+    const w = Math.sin(p.animTime * freq - r * 6.4) * amp * r;
     const sag = (1 - Math.min(1, spd)) * r * r * 14;
     pts.push({
       x: pts[0].x + ux * sl * i + px * w,
@@ -73,15 +76,17 @@ function drawScarf(ctx, p, bob, dash, wall, naruto) {
   }
 
   ctx.lineCap = 'round';
-  for (let i = 0; i < segs - 1; i++) {
-    ctx.strokeStyle = i % 2 === 0 ? '#c92a2a' : '#b82525';
-    ctx.lineWidth = 5.2 - (i / segs) * 2.6;
+  for (let i = 0; i < segs - 4; i++) {
+    const r = i / segs;
+    ctx.strokeStyle = Math.floor(i / 4) % 2 === 0 ? '#c92a2a' : '#b82525';
+    ctx.lineWidth = 5.2 - r * 2.8;
     ctx.beginPath();
     ctx.moveTo(pts[i].x, pts[i].y);
     ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
     ctx.stroke();
   }
-  const b = pts[segs - 2], t1 = pts[segs - 1], t2 = pts[segs];
+
+  const b = pts[segs - 5], t1 = pts[segs - 2], t2 = pts[segs];
   ctx.strokeStyle = '#e03131';
   ctx.lineWidth = 2.2;
   ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t1.x + px * 2.5, t1.y + py * 2.5 - 2); ctx.stroke();
