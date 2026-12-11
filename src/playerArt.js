@@ -69,10 +69,7 @@ function drawScarf(ctx, p, bob, dash, wall, naruto) {
     const r = i / segs;
     const w = Math.sin(p.animTime * freq - r * 6.4) * amp * r;
     const sag = (1 - Math.min(1, spd)) * r * r * 14;
-    pts.push({
-      x: pts[0].x + ux * sl * i + px * w,
-      y: pts[0].y + uy * sl * i + py * w + sag
-    });
+    pts.push({ x: pts[0].x + ux * sl * i + px * w, y: pts[0].y + uy * sl * i + py * w + sag });
   }
 
   ctx.lineCap = 'round';
@@ -109,7 +106,7 @@ export function drawSamurai(ctx, p, camX, camY) {
     ctx.save();
     ctx.translate(img.x - camX + p.w / 2, img.y - camY + p.h);
     ctx.scale(img.facing, 1);
-    ctx.fillStyle = `rgba(18, 36, 52, ${img.alpha * 0.55})`;
+    ctx.fillStyle = 'rgba(18, 36, 52, ' + (img.alpha * 0.55) + ')';
     ctx.beginPath();
     ctx.moveTo(-14, -6); ctx.lineTo(14, -18); ctx.lineTo(20, -36); ctx.lineTo(-4, -44);
     ctx.closePath(); ctx.fill();
@@ -118,7 +115,7 @@ export function drawSamurai(ctx, p, camX, camY) {
 
   for (let i = 0; i < p.shadowSmoke.length; i++) {
     const s = p.shadowSmoke[i];
-    ctx.fillStyle = `rgba(225, 235, 245, ${Math.max(0, s.life * 0.55)})`;
+    ctx.fillStyle = 'rgba(225, 235, 245, ' + Math.max(0, s.life * 0.55) + ')';
     ctx.beginPath(); ctx.arc(s.x - camX, s.y - camY, s.r, 0, Math.PI * 2); ctx.fill();
   }
 
@@ -254,7 +251,7 @@ export function drawSamurai(ctx, p, camX, camY) {
 
   if (atk && t > 0.12) {
     const al = Math.max(0, Math.min(0.85, (1 - Math.abs(t - 0.5) * 1.6) * 0.85));
-ctx.fillStyle = p.hasDualSword ? rgba(116, 192, 252, ${al}) : (p.swordLevel === 0 ? rgba(225, 140, 85, ${al}) : rgba(140, 245, 255, ${al}));
+ctx.fillStyle = p.hasDualSword ? 'rgba(116, 192, 252, ' + al + ')' : (p.swordLevel === 0 ? 'rgba(225, 140, 85, ' + al + ')' : 'rgba(140, 245, 255, ' + al + ')');
 ctx.beginPath();
 if (p.attackDir === 'up') { ctx.moveTo(-45, -36); ctx.lineTo(0, -96); ctx.lineTo(45, -36); ctx.lineTo(0, -68); }
 else if (p.attackDir === 'down') { ctx.moveTo(-45, -20); ctx.lineTo(0, 40); ctx.lineTo(45, -20); ctx.lineTo(0, 12); }
