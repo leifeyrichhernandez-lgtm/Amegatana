@@ -35,7 +35,7 @@ export class Player {
     this.swordCosts = new Array(50, 150, 400, 800);
     this.hasDualSword = false;
     this.hasBow = false;
-    this.arrows = [];
+    this.arrows = new Array();
 
     this.hatIndex = 0;
     this.unlockedHats = [true, false, false, false];
@@ -46,7 +46,8 @@ export class Player {
 
     this.abilities = { dash: false, highJump: false, armor: false };
     this.dashTimer = 0; this.dashCooldown = 0;
-    this.afterimages = []; this.shadowSmoke = [];
+    this.afterimages = new Array();
+    this.shadowSmoke = new Array();
 
     this.attackTimer = 0; this.attackDuration = 0.30; this.attackDir = 'forward';
     this.comboStep = 0; this.comboResetTimer = 0;
@@ -74,10 +75,11 @@ export class Player {
 
   getSlashBox() {
     if (this.hasBow || this.attackTimer <= 0) return null;
-    const extra = (this.comboStep === 2 ? 16 : 0) + this.swordLevel * 6 + (this.hasDualSword ? 16 : 0);
+    const isHeavy = this.comboStep === 3;
+    const extra = (isHeavy ? 28 : (this.comboStep === 2 ? 16 : 0)) + this.swordLevel * 6 + (this.hasDualSword ? 16 : 0);
     if (this.attackDir === 'up') return { x: this.x - 20, y: this.y - 54, w: 68, h: 58 };
     if (this.attackDir === 'down') return { x: this.x - 20, y: this.y + 44, w: 68, h: 58 };
-    return { x: this.facing === 1 ? this.x + 18 : this.x - (68 + extra), y: this.y - 4, w: 68 + extra, h: 58 };
+    return { x: this.facing === 1 ? this.x + 18 : this.x - (68 + extra), y: this.y - 6, w: 68 + extra, h: 62 };
   }
 
   takeDamage(amount, pushDir) {
@@ -106,12 +108,11 @@ export class Player {
     this.shadowSmoke.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 16; s.life -= dt * 3; });
     this.shadowSmoke = this.shadowSmoke.filter((s) => s.life > 0);
 
-    // Opdater flyvende pile
     for (let i = this.arrows.length - 1; i >= 0; i--) {
       const ar = this.arrows[i];
       ar.x += ar.vx * dt;
       ar.y += ar.vy * dt;
-      ar.vy += 120 * dt;
+      ar.vy += 150 * dt;
       ar.life -= dt;
       if (ar.life <= 0) this.arrows.splice(i, 1);
     }
@@ -231,7 +232,7 @@ export class Player {
         this.vx += (targetVx - this.vx) * Math.min(1, dt * 18);
       }
       if (input.justPressed.jump) {
-        if (this.onGround) { this.vy = jumpPower; this.onGround = false; sfx.play('jump'); }
+if (this.onGround) { this.vy = jumpPower; this.onGround = false; sfx.play('jump'); }
 else if (this.onWall !== 0) {
 this.vy = jumpPower * 0.95; this.vx = -this.onWall * 390; this.facing = -this.onWall;
 this.wallJumpLock = 0.16; this.onWall = 0; sfx.play('jump');
@@ -241,26 +242,36 @@ if (!input.keys.jump && this.vy < -260) this.vy *= 0.65;
 this.vy += 1650 * dt;
 if (this.onWall !== 0 && this.vy > 140) this.vy = 140;
 } else { this.vy += 1650 * dt; }
-// Angreb: Skyd pil med Buen eller sving Amegatana
+// Angreb: Svagere bue eller 4-slags combo med tungt 4. slag!
 if (input.justPressed.attack && this.attackTimer <= 0) {
-this.attackTimer = this.hasBow ? 0.22 : this.attackDuration;
 this.hitSet.clear();
 sfx.play('slash');
 if (this.hasBow) {
-const dirY = input.keys.up ? -480 : (input.keys.down && !this.onGround ? 480 : -20);
-const dirX = input.keys.up ? this.facing * 240 : this.facing * 980;
+this.attackTimer = 0.34;
+const dirY = input.keys.up ? -440 : (input.keys.down && !this.onGround ? 440 : -15);
+const dirX = input.keys.up ? this.facing * 220 : this.facing * 820;
 this.arrows.push({
 x: this.x + 14 + this.facing * 14,
 y: this.y + 24,
 vx: dirX,
 vy: dirY,
-dmg: 2 + this.swordLevel + (this.hasDualSword ? 2 : 0),
-life: 1.4
+dmg: 1 + (this.hasDualSword ? 1 : 0),
+life: 1.15
 });
 } else {
-if (input.keys.up) this.attackDir = 'up';
-else if (input.keys.down && !this.onGround) this.attackDir = 'down';
-else { this.attackDir = 'forward'; this.comboStep = this.comboResetTimer > 0 ? (this.comboStep + 1) % 3 : 0; this.comboResetTimer = 0.65; }
+if (input.keys.up) {
+this.attackDir = 'up';
+this.attackTimer = this.attackDuration;
+} else if (input.keys.down && !this.onGround) {
+this.attackDir = 'down';
+this.attackTimer = this.attackDuration;
+} else {
+this.attackDir = 'forward';
+this.comboStep = this.comboResetTimer > 0 ? (this.comboStep + 1) % 4 : 0;
+this.comboResetTimer = 0.72;
+const baseDur = this.hasDualSword ? 0.24 : 0.30;
+this.attackTimer = this.comboStep === 3 ? baseDur * 1.38 : baseDur;
+}
 }
 }
 const slash = this.getSlashBox();
