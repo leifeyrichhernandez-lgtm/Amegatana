@@ -5,14 +5,14 @@ export const HATS = [
   { name: 'Straw Kasa', cost: 0 },
   { name: 'Crimson Jingasa', cost: 100 },
   { name: 'Shadow Ronin Hat', cost: 250 },
-  { name: 'Golden Kabuto', cost: 500 },
+  { name: 'Golden Kabuto', cost: 500 }
 ];
 
 export const OUTFITS = [
   { name: 'Midnight Shinobi', cost: 0 },
   { name: 'Crimson Ronin', cost: 150 },
   { name: 'Azure Daimyo', cost: 300 },
-  { name: 'Imperial Gold', cost: 600 },
+  { name: 'Imperial Gold', cost: 600 }
 ];
 
 export class Player {
@@ -30,11 +30,12 @@ export class Player {
       'Amegatana',
       'Polished Amegatana',
       'Golden Amegatana',
-      'Awakened Amegatana',
+      'Awakened Amegatana'
     ];
     this.swordCosts = new Array(50, 150, 400, 800);
-
     this.hasDualSword = false;
+    this.hasBow = false;
+    this.arrows = [];
 
     this.hatIndex = 0;
     this.unlockedHats = [true, false, false, false];
@@ -72,7 +73,7 @@ export class Player {
   }
 
   getSlashBox() {
-    if (this.attackTimer <= 0) return null;
+    if (this.hasBow || this.attackTimer <= 0) return null;
     const extra = (this.comboStep === 2 ? 16 : 0) + this.swordLevel * 6 + (this.hasDualSword ? 16 : 0);
     if (this.attackDir === 'up') return { x: this.x - 20, y: this.y - 54, w: 68, h: 58 };
     if (this.attackDir === 'down') return { x: this.x - 20, y: this.y + 44, w: 68, h: 58 };
@@ -105,12 +106,21 @@ export class Player {
     this.shadowSmoke.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 16; s.life -= dt * 3; });
     this.shadowSmoke = this.shadowSmoke.filter((s) => s.life > 0);
 
-    if (this.y > 1250) { this.x = this.spawnX; this.y = this.spawnY; this.vx = 0; this.vy = 0; this.hp = Math.max(1, this.hp - 1); }
+    // Opdater flyvende pile
+    for (let i = this.arrows.length - 1; i >= 0; i--) {
+      const ar = this.arrows[i];
+      ar.x += ar.vx * dt;
+      ar.y += ar.vy * dt;
+      ar.vy += 120 * dt;
+      ar.life -= dt;
+      if (ar.life <= 0) this.arrows.splice(i, 1);
+    }
+
+    if (this.y > 1450) { this.x = this.spawnX; this.y = this.spawnY; this.vx = 0; this.vy = 0; this.hp = Math.max(1, this.hp - 1); }
 
     const loreScroll = world.scrolls.find((s) => s.ability === 'lore' && Math.abs((this.x + 14) - s.x) < 48);
     this.readingLore = Boolean(loreScroll && Math.abs(this.vx) < 10 && this.onGround);
 
-    // Smeden (opgrader sværd)
     const nearSmith = Math.abs((this.x + 14) - world.blacksmith.x) < 65 && this.onGround;
     if (nearSmith && input.justPressed.interact && this.swordLevel < 4) {
       const cost = this.swordCosts[this.swordLevel];
@@ -119,38 +129,37 @@ export class Player {
         this.swordLevel += 1;
         this.shakeTimer = 0.18;
         sfx.play('forge');
-        this.bannerText = `Forged: ${this.swordNames[this.swordLevel]}! (Damage Increased)`;
+        this.bannerText = 'Forged: ' + this.swordNames[this.swordLevel] + '! (Power Increased)';
         this.bannerTimer = 4.0;
       }
     }
 
-    // Hemmelig skrædder højt oppe (køb/skift hatte & dragter)
     const nearTailor = world.tailor && Math.abs((this.x + 14) - world.tailor.x) < 75 && Math.abs((this.y + this.h) - world.tailor.y) < 40 && this.onGround;
     if (nearTailor && input.justPressed.interact) {
       if (input.keys.up) {
         const nextOutfit = (this.outfitIndex + 1) % OUTFITS.length;
         if (this.unlockedOutfits[nextOutfit]) {
           this.outfitIndex = nextOutfit;
-          this.bannerText = `Equipped Outfit: ${OUTFITS[nextOutfit].name}`;
+          this.bannerText = 'Equipped Outfit: ' + OUTFITS[nextOutfit].name;
           this.bannerTimer = 3.0;
         } else if (this.fragments >= OUTFITS[nextOutfit].cost) {
           this.fragments -= OUTFITS[nextOutfit].cost;
           this.unlockedOutfits[nextOutfit] = true;
           this.outfitIndex = nextOutfit;
-          this.bannerText = `Purchased & Equipped: ${OUTFITS[nextOutfit].name}!`;
+          this.bannerText = 'Purchased & Equipped: ' + OUTFITS[nextOutfit].name + '!';
           this.bannerTimer = 4.0;
         }
       } else {
         const nextHat = (this.hatIndex + 1) % HATS.length;
         if (this.unlockedHats[nextHat]) {
           this.hatIndex = nextHat;
-          this.bannerText = `Equipped Hat: ${HATS[nextHat].name}`;
+          this.bannerText = 'Equipped Hat: ' + HATS[nextHat].name;
           this.bannerTimer = 3.0;
         } else if (this.fragments >= HATS[nextHat].cost) {
           this.fragments -= HATS[nextHat].cost;
           this.unlockedHats[nextHat] = true;
           this.hatIndex = nextHat;
-          this.bannerText = `Purchased & Equipped: ${HATS[nextHat].name}!`;
+          this.bannerText = 'Purchased & Equipped: ' + HATS[nextHat].name + '!';
           this.bannerTimer = 4.0;
         }
       }
@@ -171,15 +180,24 @@ export class Player {
 
     world.scrolls.forEach((sc) => {
       if (sc.ability !== 'lore' && !sc.collected && Math.abs((this.x + 14) - sc.x) < 42 && Math.abs((this.y + 29) - sc.y) < 55) {
-        sc.collected = true; this.abilities[sc.ability] = true; sfx.play('pickup');
-        if (sc.ability === 'armor') { this.maxHp = 6; this.hp = 6; this.outfitIndex = 3; this.unlockedOutfits[3] = true; }
-        this.bannerText = `Relic Acquired: ${sc.title}`; this.bannerTimer = 4.5;
+        sc.collected = true;
+        if (sc.ability === 'bow') {
+          this.hasBow = true;
+          this.bannerText = 'Found Ancient Yumi Bow! Your sword has been replaced by long-range arrows!';
+        } else {
+          this.abilities[sc.ability] = true;
+          if (sc.ability === 'armor') { this.maxHp = 6; this.hp = 6; this.outfitIndex = 3; this.unlockedOutfits[3] = true; }
+          this.bannerText = 'Relic Acquired: ' + sc.title;
+        }
+        this.bannerTimer = 5.0;
+        sfx.play('pickup');
       }
     });
+
     world.chests.forEach((c) => {
       if (!c.opened && Math.abs((this.x + 14) - c.x) < 40 && Math.abs((this.y + 29) - c.y) < 50) {
         c.opened = true; this.addFragments(c.amount);
-        this.bannerText = `Found ${c.amount} Sword Fragments!`; this.bannerTimer = 3.0;
+        this.bannerText = 'Found ' + c.amount + ' Sword Fragments!'; this.bannerTimer = 3.0;
       }
     });
 
@@ -192,7 +210,7 @@ export class Player {
           vx: (Math.random() - 0.5) * 90 - this.facing * 60,
           vy: (Math.random() - 0.5) * 70,
           r: 7 + Math.random() * 6,
-          life: 1,
+          life: 1
         });
       }
     }
@@ -214,28 +232,49 @@ export class Player {
       }
       if (input.justPressed.jump) {
         if (this.onGround) { this.vy = jumpPower; this.onGround = false; sfx.play('jump'); }
-        else if (this.onWall !== 0) {
-          this.vy = jumpPower * 0.95; this.vx = -this.onWall * 390; this.facing = -this.onWall;
-          this.wallJumpLock = 0.16; this.onWall = 0; sfx.play('jump');
-        }
-      }
-      if (!input.keys.jump && this.vy < -260) this.vy *= 0.65;
-      this.vy += 1650 * dt;
-      if (this.onWall !== 0 && this.vy > 140) this.vy = 140;
-    } else { this.vy += 1650 * dt; }
-
-    if (input.justPressed.attack && this.attackTimer <= 0) {
-this.attackTimer = this.attackDuration; this.shakeTimer = 0.07; this.hitSet.clear(); sfx.play('slash');
+else if (this.onWall !== 0) {
+this.vy = jumpPower * 0.95; this.vx = -this.onWall * 390; this.facing = -this.onWall;
+this.wallJumpLock = 0.16; this.onWall = 0; sfx.play('jump');
+}
+}
+if (!input.keys.jump && this.vy < -260) this.vy *= 0.65;
+this.vy += 1650 * dt;
+if (this.onWall !== 0 && this.vy > 140) this.vy = 140;
+} else { this.vy += 1650 * dt; }
+// Angreb: Skyd pil med Buen eller sving Amegatana
+if (input.justPressed.attack && this.attackTimer <= 0) {
+this.attackTimer = this.hasBow ? 0.22 : this.attackDuration;
+this.hitSet.clear();
+sfx.play('slash');
+if (this.hasBow) {
+const dirY = input.keys.up ? -480 : (input.keys.down && !this.onGround ? 480 : -20);
+const dirX = input.keys.up ? this.facing * 240 : this.facing * 980;
+this.arrows.push({
+x: this.x + 14 + this.facing * 14,
+y: this.y + 24,
+vx: dirX,
+vy: dirY,
+dmg: 2 + this.swordLevel + (this.hasDualSword ? 2 : 0),
+life: 1.4
+});
+} else {
 if (input.keys.up) this.attackDir = 'up';
 else if (input.keys.down && !this.onGround) this.attackDir = 'down';
 else { this.attackDir = 'forward'; this.comboStep = this.comboResetTimer > 0 ? (this.comboStep + 1) % 3 : 0; this.comboResetTimer = 0.65; }
+}
 }
 const slash = this.getSlashBox();
 world.bambooWalls.forEach((bw) => {
 if (bw.shake > 0) bw.shake -= dt;
 if (bw.hp > 0 && slash && !this.hitSet.has(bw) &&
 slash.x < bw.x + bw.w && slash.x + slash.w > bw.x && slash.y < bw.y + bw.h && slash.y + slash.h > bw.y) {
-this.hitSet.add(bw); bw.hp -= 1; bw.shake = 0.2; this.shakeTimer = 0.1; sfx.play('parry');
+this.hitSet.add(bw); bw.hp -= 1; bw.shake = 0.2; sfx.play('parry');
+}
+for (let i = this.arrows.length - 1; i >= 0; i--) {
+const ar = this.arrows[i];
+if (bw.hp > 0 && ar.x > bw.x && ar.x < bw.x + bw.w && ar.y > bw.y && ar.y < bw.y + bw.h) {
+bw.hp -= 1; bw.shake = 0.2; this.arrows.splice(i, 1);
+}
 }
 });
 this._moveAndCollide(dt, world);
