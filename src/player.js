@@ -11,7 +11,16 @@ export class Player {
 
     this.maxHp = 5; this.hp = 5; this.invulnTimer = 0;
     this.swordLevel = 0;
-    this.swordNames = ['Rusty Amegatana', 'Polished Amegatana', 'Awakened Amegatana'];
+    this.swordNames = [
+      'Rusty Amegatana',
+      'Amegatana',
+      'Polished Amegatana',
+      'Golden Amegatana',
+      'Awakened Amegatana',
+    ];
+    this.swordCosts =;
+    this.hasDualSword = false;
+
     this.fragments = 0; this.explainedFragments = false;
 
     this.abilities = { dash: false, highJump: false, armor: false };
@@ -35,12 +44,19 @@ export class Player {
     }
   }
 
+  unlockDualAmegatana() {
+    this.hasDualSword = true;
+    this.attackDuration = 0.24;
+    this.bannerText = 'Boss Defeated! Unlocked: Dual Amegatana (Twin Blades + Bonus Damage)!';
+    this.bannerTimer = 6.0;
+  }
+
   getSlashBox() {
     if (this.attackTimer <= 0) return null;
-    const extra = (this.comboStep === 2 ? 16 : 0) + this.swordLevel * 8;
-    if (this.attackDir === 'up') return { x: this.x - 18, y: this.y - 52, w: 64, h: 56 };
-    if (this.attackDir === 'down') return { x: this.x - 18, y: this.y + 44, w: 64, h: 56 };
-    return { x: this.facing === 1 ? this.x + 18 : this.x - (66 + extra), y: this.y - 4, w: 66 + extra, h: 58 };
+    const extra = (this.comboStep === 2 ? 16 : 0) + this.swordLevel * 6 + (this.hasDualSword ? 16 : 0);
+    if (this.attackDir === 'up') return { x: this.x - 20, y: this.y - 54, w: 68, h: 58 };
+    if (this.attackDir === 'down') return { x: this.x - 20, y: this.y + 44, w: 68, h: 58 };
+    return { x: this.facing === 1 ? this.x + 18 : this.x - (68 + extra), y: this.y - 4, w: 68 + extra, h: 58 };
   }
 
   takeDamage(amount, pushDir) {
@@ -75,13 +91,15 @@ export class Player {
     this.readingLore = Boolean(loreScroll && Math.abs(this.vx) < 10 && this.onGround);
 
     const nearSmith = Math.abs((this.x + 14) - world.blacksmith.x) < 65 && this.onGround;
-    if (nearSmith && input.justPressed.interact) {
-      if (this.swordLevel === 0 && this.fragments >= 50) {
-        this.fragments -= 50; this.swordLevel = 1; this.shakeTimer = 0.15; sfx.play('forge');
-        this.bannerText = 'Reforged: Polished Amegatana! (Damage Increased)'; this.bannerTimer = 4.0;
-      } else if (this.swordLevel === 1 && this.fragments >= 150) {
-        this.fragments -= 150; this.swordLevel = 2; this.shakeTimer = 0.2; sfx.play('forge');
-        this.bannerText = 'Awakened: Awakened Amegatana! (Maximum Power)'; this.bannerTimer = 4.0;
+    if (nearSmith && input.justPressed.interact && this.swordLevel < 4) {
+      const cost = this.swordCosts[this.swordLevel];
+      if (this.fragments >= cost) {
+        this.fragments -= cost;
+        this.swordLevel += 1;
+        this.shakeTimer = 0.18;
+        sfx.play('forge');
+        this.bannerText = `Forged: ${this.swordNames[this.swordLevel]}! (Damage Increased)`;
+        this.bannerTimer = 4.0;
       }
     }
 
@@ -114,6 +132,16 @@ export class Player {
 
     if (this.abilities.dash && input.justPressed.dash && this.dashCooldown <= 0 && this.dashTimer <= 0) {
       this.dashTimer = 0.18; this.dashCooldown = 0.65; this.vy = 0; this.shakeTimer = 0.06; sfx.play('dash');
+      for (let i = 0; i < 6; i++) {
+        this.shadowSmoke.push({
+          x: this.x + 14 + (Math.random() - 0.5) * 16,
+          y: this.y + 30 + (Math.random() - 0.5) * 28,
+          vx: (Math.random() - 0.5) * 90 - this.facing * 60,
+          vy: (Math.random() - 0.5) * 70,
+          r: 7 + Math.random() * 6,
+          life: 1,
+        });
+      }
     }
 
     const jumpPower = this.abilities.highJump ? -860 : -700;
