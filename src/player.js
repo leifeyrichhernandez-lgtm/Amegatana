@@ -18,7 +18,7 @@ export class Player {
       'Golden Amegatana',
       'Awakened Amegatana',
     ];
-    this.swordCosts =;
+    this.swordCosts =
     this.hasDualSword = false;
 
     this.fragments = 0; this.explainedFragments = false;
