@@ -66,7 +66,10 @@ function drawScarf(ctx, p, bob, dash, wall, naruto) {
     const r = i / segs;
     const w = Math.sin(p.animTime * freq - i * 0.8) * amp * r;
     const sag = (1 - Math.min(1, spd)) * r * r * 14;
-    pts.push({ x: pts[0].x + ux * sl * i + px * w, y: pts[0].y + uy * sl * i + py * w + sag });
+    pts.push({
+      x: pts[0].x + ux * sl * i + px * w,
+      y: pts[0].y + uy * sl * i + py * w + sag
+    });
   }
 
   ctx.lineCap = 'round';
@@ -131,10 +134,9 @@ export function drawSamurai(ctx, p, camX, camY) {
     { coat: '#1b262e', trim: '#2c3d47', belt: '#9e2a2a' },
     { coat: '#7a1c1c', trim: '#f08c00', belt: '#1b262e' },
     { coat: '#184e77', trim: '#74c0fc', belt: '#ffd43b' },
-    { coat: '#7a1c1c', trim: '#fcc419', belt: '#ffd43b' },
+    { coat: '#7a1c1c', trim: '#fcc419', belt: '#ffd43b' }
   ];
   const st = outfitStyles[p.outfitIndex] || outfitStyles[0];
-
 
   ctx.save();
   ctx.translate(cx + (atk ? Math.max(0, sw) * (p.comboStep === 2 ? 14 : 6) : 0) * face, cy);
@@ -176,8 +178,12 @@ export function drawSamurai(ctx, p, camX, camY) {
     ctx.restore();
   }
 
-  if (!wall && !naruto && !dash) drawLimb(ctx, -2, -42 + bob, atk ? -0.3 : 0.18 - Math.sin(cyc) * 0.25 * spd, -0.5, 5, 11, 10, '#131b20', '#131b20', false);
-  if (dash || naruto) drawLimb(ctx, -3, -42 + bob, 1.25, 0.1, 5, 11, 10, '#131b20', '#131b20', false);
+  if (!wall && !naruto && !dash) {
+    drawLimb(ctx, -2, -42 + bob, atk ? -0.3 : 0.18 - Math.sin(cyc) * 0.25 * spd, -0.5, 5, 11, 10, '#131b20', '#131b20', false);
+  }
+  if (dash || naruto) {
+    drawLimb(ctx, -3, -42 + bob, 1.25, 0.1, 5, 11, 10, '#131b20', '#131b20', false);
+  }
 
   const amp = (naruto ? 0.85 : 0.52) * spd;
   const s1 = Math.sin(cyc), s2 = Math.sin(cyc - 0.55);
@@ -250,7 +256,8 @@ else if (p.attackDir === 'down') { ctx.moveTo(-45, -20); ctx.lineTo(0, 40); ctx.
 else if (p.comboStep === 0) { ctx.moveTo(14, -68); ctx.lineTo(68, -42); ctx.lineTo(58, -12); ctx.lineTo(36, -38); }
 else if (p.comboStep === 1) { ctx.moveTo(14, 4); ctx.lineTo(68, -22); ctx.lineTo(58, -52); ctx.lineTo(36, -26); }
 else { ctx.moveTo(22, -39); ctx.lineTo(86, -31); ctx.lineTo(22, -23); ctx.lineTo(36, -31); }
-ctx.closePath(); ctx.fill();
+ctx.closePath();
+ctx.fill();
 }
 ctx.restore();
 }
