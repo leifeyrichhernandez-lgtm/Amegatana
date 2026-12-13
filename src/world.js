@@ -3,7 +3,6 @@ import { drawWorld } from './worldArt.js';
 export class World {
   constructor() {
     this.platforms = [
-      // Første halvdel (x = -120 til 12000)
       { x: -120, y: 540, w: 920, h: 240, type: 'ground' },
       { x: 860, y: 510, w: 680, h: 270, type: 'ground' },
       { x: 1620, y: 540, w: 860, h: 240, type: 'ground' },
@@ -18,7 +17,6 @@ export class World {
       { x: 9860, y: 510, w: 1040, h: 270, type: 'ground' },
       { x: 10980, y: 540, w: 1120, h: 240, type: 'ground' },
 
-      // Hemmeligt underjordisk kammer til buen
       { x: 5720, y: 1080, w: 980, h: 160, type: 'ground' },
       { x: 5720, y: 780, w: 36, h: 300, type: 'wall' },
       { x: 6664, y: 780, w: 36, h: 300, type: 'wall' },
@@ -26,7 +24,6 @@ export class World {
       { x: 6340, y: 830, w: 220, h: 24, type: 'roof' },
       { x: 6040, y: 710, w: 220, h: 24, type: 'roof' },
 
-      // Anden halvdel (x = 12180 til 22060)
       { x: 12180, y: 540, w: 1140, h: 240, type: 'ground' },
       { x: 13400, y: 500, w: 1100, h: 280, type: 'ground' },
       { x: 14580, y: 540, w: 1180, h: 240, type: 'ground' },
@@ -36,18 +33,15 @@ export class World {
       { x: 19560, y: 540, w: 1240, h: 240, type: 'ground' },
       { x: 20880, y: 520, w: 1180, h: 260, type: 'ground' },
 
-      // KÆMPE BORGGÅRD & TRONSAL TIL SLUTBOSSEN (x = 22140 til 24200)
       { x: 22140, y: 540, w: 2060, h: 260, type: 'ground' },
       { x: 24160, y: 80, w: 40, h: 460, type: 'wall' },
 
-      // Smedje & lave pagode-tage
       { x: 380, y: 410, w: 230, h: 24, type: 'roof' },
       { x: 680, y: 310, w: 220, h: 24, type: 'roof' },
       { x: 1020, y: 240, w: 240, h: 24, type: 'roof' },
       { x: 1360, y: 340, w: 220, h: 24, type: 'roof' },
       { x: 1660, y: 220, w: 360, h: 26, type: 'roof' },
 
-      // Sky-templet & hemmelig skrædder på toppen
       { x: 1320, y: 110, w: 220, h: 24, type: 'roof' },
       { x: 960, y: -10, w: 240, h: 24, type: 'roof' },
       { x: 1300, y: -130, w: 240, h: 24, type: 'roof' },
@@ -64,7 +58,6 @@ export class World {
       { x: 3120, y: -1600, w: 220, h: 24, type: 'roof' },
       { x: 3360, y: -1750, w: 560, h: 32, type: 'roof' },
 
-      // Østlige højdedrag & pagoder
       { x: 3020, y: -340, w: 260, h: 24, type: 'roof' },
       { x: 3340, y: -190, w: 260, h: 24, type: 'roof' },
       { x: 2740, y: 360, w: 240, h: 24, type: 'roof' },
@@ -95,7 +88,6 @@ export class World {
       { x: 20120, y: 340, w: 340, h: 24, type: 'roof' },
       { x: 21120, y: 210, w: 360, h: 24, type: 'roof' },
 
-      // Klatrevægge
       { x: 1580, y: 240, w: 36, h: 300, type: 'wall' },
       { x: 2520, y: 240, w: 36, h: 280, type: 'wall' },
       { x: 3740, y: 40, w: 36, h: 230, type: 'wall' },
@@ -129,6 +121,7 @@ export class World {
     this.blacksmith = { x: 470, y: 540 };
     this.tailor = { x: 3720, y: -1750 };
     this.castle = { x: 22260, y: 540, w: 1900 };
+    this.castleGate = { x: 22272, y: 290, w: 68, h: 250, closed: false, bossDefeated: false };
 
     this.scrolls = [
       { x: 260, y: 515, ability: 'lore', title: 'Legend of the Amegatana' },
