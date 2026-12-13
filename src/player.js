@@ -54,6 +54,7 @@ export class Player {
     this.hitSet = new Set();
     this.shakeTimer = 0; this.animTime = 0;
     this.isMeditating = false; this.readingLore = false;
+    this.resetGate = false;
     this.bannerText = ''; this.bannerTimer = 0;
   }
 
@@ -88,6 +89,7 @@ export class Player {
     this.vx = pushDir * 280; this.vy = -260; this.runTime = 0; sfx.play('parry');
     if (this.hp <= 0) {
       this.hp = this.maxHp; this.x = this.spawnX; this.y = this.spawnY; this.vx = 0; this.vy = 0;
+      this.resetGate = true;
       this.bannerText = 'Awakened at Buddha Statue'; this.bannerTimer = 2.5;
     }
   }
@@ -229,9 +231,9 @@ export class Player {
 
         this.isNarutoRunning = this.runTime >= 2.0;
         const targetVx = movingDir * (this.isNarutoRunning ? 435 : 300);
-        this.vx += (targetVx - this.vx) * Math.min(1, dt * 18);
-      }
-      if (input.justPressed.jump) {
+this.vx += (targetVx - this.vx) * Math.min(1, dt * 18);
+}
+if (input.justPressed.jump) {
 if (this.onGround) { this.vy = jumpPower; this.onGround = false; sfx.play('jump'); }
 else if (this.onWall !== 0) {
 this.vy = jumpPower * 0.95; this.vx = -this.onWall * 390; this.facing = -this.onWall;
@@ -242,7 +244,6 @@ if (!input.keys.jump && this.vy < -260) this.vy *= 0.65;
 this.vy += 1650 * dt;
 if (this.onWall !== 0 && this.vy > 140) this.vy = 140;
 } else { this.vy += 1650 * dt; }
-// Angreb: Svagere bue eller 4-slags combo med tungt 4. slag!
 if (input.justPressed.attack && this.attackTimer <= 0) {
 this.hitSet.clear();
 sfx.play('slash');
@@ -292,7 +293,17 @@ this._moveAndCollide(dt, world);
 return { nearStatue, nearSmith, nearTailor };
 }
 _moveAndCollide(dt, world) {
+if (this.resetGate && world.castleGate) {
+world.castleGate.closed = false;
+this.resetGate = false;
+}
+if (world.castleGate && !world.castleGate.bossDefeated && !world.castleGate.closed && this.x > 22385) {
+world.castleGate.closed = true;
+this.bannerText = 'The Castle Gates Slam Shut! Defeat Shogun Akuma!';
+this.bannerTimer = 4.0;
+}
 const solids = [...world.platforms, ...world.bambooWalls.filter((b) => b.hp > 0)];
+if (world.castleGate && world.castleGate.closed) solids.push(world.castleGate);
 this.x += this.vx * dt; this.onWall = 0;
 for (const p of solids) {
 if (p.h <= 30) continue;
