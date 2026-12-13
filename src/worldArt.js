@@ -23,63 +23,27 @@ function drawBlacksmith(ctx, smX, smY, animTime) {
   const sway = Math.sin(animTime * 2.5) * 2;
   ctx.strokeStyle = '#111';
   ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(smX + 64, smY - 98);
-  ctx.lineTo(smX + 64 + sway, smY - 86);
-  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(smX + 64, smY - 98); ctx.lineTo(smX + 64 + sway, smY - 86); ctx.stroke();
   ctx.fillStyle = 'rgba(255, 140, 50, 0.22)';
-  ctx.beginPath();
-  ctx.arc(smX + 64 + sway, smY - 78, 15, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(smX + 64 + sway, smY - 78, 15, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#e03131';
-  ctx.beginPath();
-  ctx.roundRect(smX + 58 + sway, smY - 86, 12, 16, 4);
-  ctx.fill();
-  ctx.fillStyle = '#1a1412';
-  ctx.fillRect(smX + 60 + sway, smY - 87, 8, 2);
-  ctx.fillRect(smX + 60 + sway, smY - 71, 8, 2);
-
-  ctx.fillStyle = '#3d281c';
-  ctx.fillRect(smX - 8, smY - 54, 3, 54);
-  ctx.fillRect(smX + 14, smY - 54, 3, 54);
-  ctx.fillStyle = '#adb5bd';
-  ctx.fillRect(smX - 12, smY - 46, 30, 2);
-  ctx.fillRect(smX - 12, smY - 34, 30, 2);
-  ctx.fillStyle = '#d4af57';
-  ctx.fillRect(smX - 6, smY - 48, 2, 6);
-  ctx.fillRect(smX - 6, smY - 36, 2, 6);
+  ctx.beginPath(); ctx.roundRect(smX + 58 + sway, smY - 86, 12, 16, 4); ctx.fill();
 
   ctx.fillStyle = '#343a40';
   ctx.fillRect(smX - 50, smY - 44, 42, 44);
   ctx.fillStyle = '#212529';
   ctx.fillRect(smX - 42, smY - 102, 18, 58);
-  ctx.fillStyle = '#495057';
-  ctx.fillRect(smX - 52, smY - 44, 46, 4);
 
   const firePulse = Math.sin(animTime * 14) * 3;
   ctx.fillStyle = 'rgba(255, 110, 20, 0.25)';
-  ctx.beginPath();
-  ctx.arc(smX - 29, smY - 24, 28 + firePulse, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(smX - 29, smY - 24, 28 + firePulse, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#f76707';
-  ctx.beginPath();
-  ctx.arc(smX - 29, smY - 22, 11, Math.PI, 0);
-  ctx.fill();
-  ctx.fillStyle = '#ffd43b';
-  ctx.beginPath();
-  ctx.arc(smX - 29, smY - 22, 6, Math.PI, 0);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(smX - 29, smY - 22, 11, Math.PI, 0); ctx.fill();
 
   ctx.fillStyle = '#4a3222';
   ctx.fillRect(smX + 26, smY - 18, 18, 18);
   ctx.fillStyle = '#495057';
-  ctx.beginPath();
-  ctx.moveTo(smX + 19, smY - 25);
-  ctx.lineTo(smX + 51, smY - 25);
-  ctx.lineTo(smX + 44, smY - 18);
-  ctx.lineTo(smX + 25, smY - 18);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fillRect(smX + 19, smY - 25, 32, 7);
 
   const hammerCycle = (animTime * 3.2) % 1;
   const strike = hammerCycle > 0.72;
@@ -88,119 +52,135 @@ function drawBlacksmith(ctx, smX, smY, animTime) {
   ctx.fillStyle = '#18222f';
   ctx.fillRect(smX + 2, smY - 24, 6, 21);
   ctx.fillRect(smX + 10, smY - 24, 6, 21);
-  ctx.fillStyle = '#8c5a32';
-  ctx.fillRect(smX + 1, smY - 3, 8, 3);
-  ctx.fillRect(smX + 9, smY - 3, 8, 3);
-
   ctx.fillStyle = '#1d3557';
-  ctx.beginPath();
-  ctx.roundRect(smX - 1, smY - 49, 20, 27, 4);
-  ctx.fill();
+  ctx.beginPath(); ctx.roundRect(smX - 1, smY - 49, 20, 27, 4); ctx.fill();
   ctx.fillStyle = '#5c3a21';
   ctx.fillRect(smX + 3, smY - 43, 15, 23);
-  ctx.fillStyle = '#3b2313';
-  ctx.fillRect(smX - 1, smY - 31, 20, 3.5);
 
   ctx.fillStyle = '#d4a373';
-  ctx.beginPath();
-  ctx.arc(smX + 9, smY - 57, 7.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#495057';
-  ctx.beginPath();
-  ctx.arc(smX + 10, smY - 54, 7, 0.05, Math.PI - 0.05);
-  ctx.fill();
-  ctx.fillStyle = '#212529';
-  ctx.fillRect(smX + 11, smY - 59, 3.5, 1.5);
+  ctx.beginPath(); ctx.arc(smX + 9, smY - 57, 7.5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#f8f9fa';
   ctx.fillRect(smX + 1.5, smY - 62, 15, 3.2);
-  ctx.strokeStyle = '#f8f9fa';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(smX + 2, smY - 60);
-  ctx.lineTo(smX - 6, smY - 56 + Math.sin(animTime * 6) * 1.5);
-  ctx.lineTo(smX - 5, smY - 63);
-  ctx.stroke();
-
   ctx.fillStyle = '#ff922b';
   ctx.fillRect(smX + 21, smY - 27, 20, 2.5);
-  ctx.fillStyle = '#ffe066';
-  ctx.fillRect(smX + 25, smY - 27, 10, 1.5);
 
   ctx.save();
   ctx.translate(smX + 13, smY - 45);
   ctx.rotate(armAngle);
-  ctx.fillStyle = '#d4a373';
-  ctx.fillRect(0, -2.5, 15, 5);
-  ctx.fillStyle = '#5c4033';
-  ctx.fillRect(13, -13, 3, 19);
-  ctx.fillStyle = '#adb5bd';
-  ctx.fillRect(9, -16, 11, 6);
+  ctx.fillStyle = '#d4a373'; ctx.fillRect(0, -2.5, 15, 5);
+  ctx.fillStyle = '#5c4033'; ctx.fillRect(13, -13, 3, 19);
+  ctx.fillStyle = '#adb5bd'; ctx.fillRect(9, -16, 11, 6);
   ctx.restore();
 
   if (strike) {
     ctx.fillStyle = '#ffd43b';
     ctx.fillRect(smX + 24, smY - 35, 3, 3);
     ctx.fillRect(smX + 35, smY - 40, 3, 3);
-    ctx.fillRect(smX + 31, smY - 32, 3, 3);
-    ctx.fillRect(smX + 41, smY - 34, 2.5, 2.5);
   }
 }
 
 function drawTailorShop(ctx, tx, ty, animTime) {
   ctx.fillStyle = '#1e1626';
   ctx.fillRect(tx - 64, ty - 98, 128, 98);
-  ctx.fillStyle = '#3b281e';
-  ctx.fillRect(tx - 70, ty - 102, 10, 102);
-  ctx.fillRect(tx + 60, ty - 102, 10, 102);
-
   ctx.fillStyle = '#4c2882';
   ctx.beginPath();
-  ctx.moveTo(tx - 86, ty - 100);
-  ctx.lineTo(tx - 54, ty - 120);
-  ctx.lineTo(tx + 54, ty - 120);
-  ctx.lineTo(tx + 86, ty - 100);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(tx - 86, ty - 100); ctx.lineTo(tx - 54, ty - 120);
+  ctx.lineTo(tx + 54, ty - 120); ctx.lineTo(tx + 86, ty - 100);
+  ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#ffd43b';
   ctx.fillRect(tx - 80, ty - 103, 160, 3);
 
-  ctx.fillStyle = '#5c4033';
-  ctx.fillRect(tx - 52, ty - 62, 46, 3);
-  ctx.fillRect(tx - 48, ty - 62, 3, 62);
-  ctx.fillRect(tx - 12, ty - 62, 3, 62);
-
-  ctx.fillStyle = '#9e2a2a';
-  ctx.fillRect(tx - 45, ty - 58, 14, 28);
-  ctx.fillStyle = '#1c7ed6';
-  ctx.fillRect(tx - 28, ty - 58, 14, 28);
-
-  ctx.fillStyle = '#e03131';
-  ctx.beginPath();
-  ctx.moveTo(tx - 48, ty - 65);
-  ctx.lineTo(tx - 38, ty - 74);
-  ctx.lineTo(tx - 28, ty - 65);
-  ctx.fill();
-
-  ctx.fillStyle = '#ffd43b';
-  ctx.beginPath();
-  ctx.moveTo(tx - 28, ty - 65);
-  ctx.lineTo(tx - 18, ty - 75);
-  ctx.lineTo(tx - 8, ty - 65);
-  ctx.fill();
+  ctx.fillStyle = '#9e2a2a'; ctx.fillRect(tx - 45, ty - 58, 14, 28);
+  ctx.fillStyle = '#1c7ed6'; ctx.fillRect(tx - 28, ty - 58, 14, 28);
 
   const bow = Math.sin(animTime * 2) * 1.5;
-  ctx.fillStyle = '#5f3dc4';
-  ctx.fillRect(tx + 16, ty - 48 + bow, 20, 48 - bow);
+  ctx.fillStyle = '#5f3dc4'; ctx.fillRect(tx + 16, ty - 48 + bow, 20, 48 - bow);
+  ctx.fillStyle = '#ffd43b'; ctx.fillRect(tx + 16, ty - 30 + bow, 20, 4);
+  ctx.fillStyle = '#e0be9c'; ctx.beginPath(); ctx.arc(tx + 26, ty - 56 + bow, 7, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawShogunCastle(ctx, cx, cy, w, animTime) {
+  // Kæmpe stenfundament & borgmure i baggrunden
+  ctx.fillStyle = '#16181d';
+  ctx.fillRect(cx + 80, cy - 380, w - 120, 380);
+
+  // Røde tronsal-søjler & guldpaneler inde i borgen
+  ctx.fillStyle = '#4a0e0e';
+  for (let px = cx + 260; px < cx + w - 120; px += 220) {
+    ctx.fillRect(px, cy - 380, 26, 380);
+    ctx.fillStyle = '#d4af57';
+    ctx.fillRect(px - 3, cy - 340, 32, 6);
+    ctx.fillRect(px - 3, cy - 40, 32, 6);
+    ctx.fillStyle = '#4a0e0e';
+  }
+
+  // Kæmpe pagode-tårn over tronsalen
+  const keepX = cx + 1050;
+  ctx.fillStyle = '#121318';
+  ctx.fillRect(keepX - 280, cy - 540, 560, 160);
+  ctx.fillStyle = '#1c1e26';
+  ctx.fillRect(keepX - 200, cy - 680, 400, 140);
+
+  // Tre etager af massive mørke/røde borgtage med guldkanter
+  [
+    { y: cy - 380, hw: 880, h: 42 },
+    { y: cy - 540, hw: 340, h: 36 },
+    { y: cy - 680, hw: 240, h: 32 }
+  ].forEach((rf) => {
+    ctx.fillStyle = '#2b0b0b';
+    ctx.beginPath();
+    ctx.moveTo(keepX - rf.hw, rf.y);
+    ctx.lineTo(keepX - rf.hw + 70, rf.y - rf.h);
+    ctx.lineTo(keepX + rf.hw - 70, rf.y - rf.h);
+    ctx.lineTo(keepX + rf.hw, rf.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffd43b';
+    ctx.fillRect(keepX - rf.hw + 12, rf.y - 4, (rf.hw - 12) * 2, 4);
+  });
+
+  // Gyldne shachihoko-spir på toppen af borgen
   ctx.fillStyle = '#ffd43b';
-  ctx.fillRect(tx + 16, ty - 30 + bow, 20, 4);
-  ctx.fillStyle = '#e0be9c';
+  ctx.fillRect(keepX - 185, cy - 738, 12, 26);
+  ctx.fillRect(keepX + 173, cy - 738, 12, 26);
+
+  // KÆMPE BORGPORT (Otemon-porten ved indgangen cx)
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(cx - 20, cy - 310, 130, 310);
+  // Åben mørk portåbning man går lige igennem!
+  ctx.fillStyle = '#090a0d';
+  ctx.fillRect(cx + 12, cy - 230, 68, 230);
+  // Røde port-søjler, jernbeslag & tag over borgporten
+  ctx.fillStyle = '#8c1d1d';
+  ctx.fillRect(cx, cy - 260, 16, 260);
+  ctx.fillRect(cx + 76, cy - 260, 16, 260);
+  ctx.fillStyle = '#3b0d0d';
   ctx.beginPath();
-  ctx.arc(tx + 26, ty - 56 + bow, 7, 0, Math.PI * 2);
+  ctx.moveTo(cx - 48, cy - 305);
+  ctx.lineTo(cx - 18, cy - 342);
+  ctx.lineTo(cx + 110, cy - 342);
+  ctx.lineTo(cx + 140, cy - 305);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#f8f9fa';
+  ctx.fillStyle = '#ffd43b';
+  ctx.fillRect(cx - 42, cy - 309, 176, 4);
+  // Gyldent dæmon-emblem over porten
   ctx.beginPath();
-  ctx.arc(tx + 26, ty - 58 + bow, 7.2, Math.PI, 0);
+  ctx.arc(cx + 46, cy - 275, 16, 0, Math.PI * 2);
   ctx.fill();
+
+  // Brændende fakler ved porten & inde i tronsalen
+  const fl = Math.sin(animTime * 16) * 3;
+  [cx - 34, cx + 124, cx + 520, cx + 960, cx + 1420].forEach((fx) => {
+    ctx.fillStyle = '#2b2d30';
+    ctx.fillRect(fx - 4, cy - 95, 8, 95);
+    ctx.fillStyle = 'rgba(255, 120, 30, 0.24)';
+    ctx.beginPath(); ctx.arc(fx, cy - 106, 24 + fl, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff922b';
+    ctx.beginPath(); ctx.arc(fx, cy - 104, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffe066';
+    ctx.beginPath(); ctx.arc(fx, cy - 104, 4.5, 0, Math.PI * 2); ctx.fill();
+  });
 }
 
 export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime) {
@@ -217,13 +197,9 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
   const moonX = width * 0.78 - cameraX * 0.03;
   const moonY = height * 0.22 - cameraY * 0.03;
   ctx.fillStyle = 'rgba(255, 244, 214, 0.12)';
-  ctx.beginPath();
-  ctx.arc(moonX, moonY, 64, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX, moonY, 64, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#fff3bf';
-  ctx.beginPath();
-  ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX, moonY, 34, 0, Math.PI * 2); ctx.fill();
 
   ctx.fillStyle = '#111b26';
   for (let i = -1; i < 6; i++) {
@@ -235,6 +211,15 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     ctx.lineTo(mx + 400, height + 200);
     ctx.closePath();
     ctx.fill();
+  }
+
+  // Kæmpe borg ved slutbossen (tegnes bag platforme, fjender og spiller)
+  if (world.castle) {
+    const csX = world.castle.x - cameraX;
+    const csY = world.castle.y - cameraY;
+    if (csX + world.castle.w > -100 && csX < width + 100) {
+      drawShogunCastle(ctx, csX, csY, world.castle.w, animTime);
+    }
   }
 
   for (let i = 0; i < world.platforms.length; i++) {
@@ -279,44 +264,35 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     const sy = s.y - cameraY;
     if (sx < -80 || sx > width + 80 || sy < -80 || sy > height + 80) continue;
     if (s.glow > 0) {
-      ctx.fillStyle = `rgba(255, 224, 102, ${s.glow * 0.25})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy - 35, 52, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 224, 102, ' + (s.glow * 0.25) + ')';
+      ctx.beginPath(); ctx.arc(sx, sy - 35, 52, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = '#495057';
     ctx.fillRect(sx - 22, sy - 12, 44, 12);
     ctx.fillStyle = '#6c757d';
-    ctx.beginPath();
-    ctx.arc(sx, sy - 30, 15, 0, Math.PI * 2);
-    ctx.arc(sx, sy - 50, 9, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy - 30, 15, 0, Math.PI * 2); ctx.arc(sx, sy - 50, 9, 0, Math.PI * 2); ctx.fill();
   }
 
-  const smX = world.blacksmith.x - cameraX;
-  const smY = world.blacksmith.y - cameraY;
-  if (smX > -120 && smX < width + 120 && smY > -150 && smY < height + 150) {
-    drawBlacksmith(ctx, smX, smY, animTime);
-  }
-
-  if (world.tailor) {
-    const tlX = world.tailor.x - cameraX;
-    const tlY = world.tailor.y - cameraY;
-    if (tlX > -140 && tlX < width + 140 && tlY > -150 && tlY < height + 150) {
-      drawTailorShop(ctx, tlX, tlY, animTime);
-    }
-  }
-
-  for (let i = 0; i < world.scrolls.length; i++) {
-    const sc = world.scrolls[i];
-    if (sc.collected) continue;
-    const scX = sc.x - cameraX;
-    const scY = sc.y - cameraY + Math.sin(animTime * 3.5) * 4;
-    if (scX < -50 || scX > width + 50 || scY < -50 || scY > height + 50) continue;
-    ctx.fillStyle = sc.ability === 'lore' ? 'rgba(116, 192, 252, 0.22)' : 'rgba(255, 212, 59, 0.26)';
-    ctx.beginPath();
-    ctx.arc(scX, scY, 20, 0, Math.PI * 2);
-    ctx.fill();
+const smX = world.blacksmith.x - cameraX;
+const smY = world.blacksmith.y - cameraY;
+if (smX > -120 && smX < width + 120 && smY > -150 && smY < height + 150) {
+drawBlacksmith(ctx, smX, smY, animTime);
+}
+if (world.tailor) {
+const tlX = world.tailor.x - cameraX;
+const tlY = world.tailor.y - cameraY;
+if (tlX > -140 && tlX < width + 140 && tlY > -150 && tlY < height + 150) {
+drawTailorShop(ctx, tlX, tlY, animTime);
+}
+}
+for (let i = 0; i < world.scrolls.length; i++) {
+const sc = world.scrolls[i];
+if (sc.collected) continue;
+const scX = sc.x - cameraX;
+const scY = sc.y - cameraY + Math.sin(animTime * 3.5) * 4;
+if (scX < -50 || scX > width + 50 || scY < -50 || scY > height + 50) continue;
+ctx.fillStyle = sc.ability === 'lore' ? 'rgba(116, 192, 252, 0.22)' : 'rgba(255, 212, 59, 0.26)';
+ctx.beginPath(); ctx.arc(scX, scY, 20, 0, Math.PI * 2); ctx.fill();
 ctx.fillStyle = sc.ability === 'lore' ? '#a5d8ff' : '#fff3bf';
 ctx.fillRect(scX - 11, scY - 5, 22, 10);
 ctx.fillStyle = '#8c2d19';
