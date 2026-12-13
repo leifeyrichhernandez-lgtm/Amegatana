@@ -1,4 +1,3 @@
-```javascript
 let cachedSky = null;
 let cachedHeight = 0;
 
@@ -150,9 +149,7 @@ function drawShogunCastle(ctx, cx, cy, w, animTime, gateClosed) {
     ctx.fillRect(cx + 12, cy - 230, 68, 230);
     ctx.fillStyle = '#212529';
     ctx.fillRect(cx + 44, cy - 230, 4, 230);
-    for (let gy = cy - 205; gy < cy - 10; gy += 45) {
-      ctx.fillRect(cx + 12, gy, 68, 7);
-    }
+    for (let gy = cy - 205; gy < cy - 10; gy += 45) ctx.fillRect(cx + 12, gy, 68, 7);
     ctx.fillStyle = '#ffd43b';
     ctx.beginPath();
     ctx.arc(cx + 38, cy - 115, 4, 0, Math.PI * 2);
@@ -165,28 +162,19 @@ function drawShogunCastle(ctx, cx, cy, w, animTime, gateClosed) {
   ctx.fillRect(cx + 76, cy - 260, 16, 260);
   ctx.fillStyle = '#3b0d0d';
   ctx.beginPath();
-  ctx.moveTo(cx - 48, cy - 305);
-  ctx.lineTo(cx - 18, cy - 342);
-  ctx.lineTo(cx + 110, cy - 342);
-  ctx.lineTo(cx + 140, cy - 305);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(cx - 48, cy - 305); ctx.lineTo(cx - 18, cy - 342);
+  ctx.lineTo(cx + 110, cy - 342); ctx.lineTo(cx + 140, cy - 305);
+  ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#ffd43b';
   ctx.fillRect(cx - 42, cy - 309, 176, 4);
-  ctx.beginPath();
-  ctx.arc(cx + 46, cy - 275, 16, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 46, cy - 275, 16, 0, Math.PI * 2); ctx.fill();
 
   const fl = Math.sin(animTime * 16) * 3;
   [cx - 34, cx + 124, cx + 520, cx + 960, cx + 1420].forEach((fx) => {
-    ctx.fillStyle = '#2b2d30';
-    ctx.fillRect(fx - 4, cy - 95, 8, 95);
-    ctx.fillStyle = 'rgba(255, 120, 30, 0.24)';
-    ctx.beginPath(); ctx.arc(fx, cy - 106, 24 + fl, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ff922b';
-    ctx.beginPath(); ctx.arc(fx, cy - 104, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffe066';
-    ctx.beginPath(); ctx.arc(fx, cy - 104, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2b2d30'; ctx.fillRect(fx - 4, cy - 95, 8, 95);
+    ctx.fillStyle = 'rgba(255, 120, 30, 0.24)'; ctx.beginPath(); ctx.arc(fx, cy - 106, 24 + fl, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff922b'; ctx.beginPath(); ctx.arc(fx, cy - 104, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(fx, cy - 104, 4.5, 0, Math.PI * 2); ctx.fill();
   });
 }
 
@@ -213,11 +201,8 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     const mx = i * 420 - (cameraX * 0.15) % 420;
     const my = height * 0.78 - cameraY * 0.08;
     ctx.beginPath();
-    ctx.moveTo(mx - 120, height + 200);
-    ctx.lineTo(mx + 140, my - 150);
-    ctx.lineTo(mx + 400, height + 200);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(mx - 120, height + 200); ctx.lineTo(mx + 140, my - 150); ctx.lineTo(mx + 400, height + 200);
+    ctx.closePath(); ctx.fill();
   }
 
   if (world.castle) {
@@ -235,20 +220,14 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     if (px + p.w < -60 || px > width + 60 || py + p.h < -60 || py > height + 60) continue;
 
     if (p.type === 'ground') {
-      ctx.fillStyle = '#182026';
-      ctx.fillRect(px, py, p.w, p.h);
-      ctx.fillStyle = '#2b4c3f';
-      ctx.fillRect(px, py, p.w, 10);
+      ctx.fillStyle = '#182026'; ctx.fillRect(px, py, p.w, p.h);
+      ctx.fillStyle = '#2b4c3f'; ctx.fillRect(px, py, p.w, 10);
     } else if (p.type === 'wall') {
-      ctx.fillStyle = '#252c34';
-      ctx.fillRect(px, py, p.w, p.h);
+      ctx.fillStyle = '#252c34'; ctx.fillRect(px, py, p.w, p.h);
     } else {
-      ctx.fillStyle = '#2c1e18';
-      ctx.fillRect(px + 8, py + 6, p.w - 16, p.h - 6);
-      ctx.fillStyle = '#7c2d12';
-      ctx.fillRect(px - 6, py, p.w + 12, 8);
-      ctx.fillStyle = '#d4af57';
-      ctx.fillRect(px - 6, py + 6, p.w + 12, 2);
+      ctx.fillStyle = '#2c1e18'; ctx.fillRect(px + 8, py + 6, p.w - 16, p.h - 6);
+      ctx.fillStyle = '#7c2d12'; ctx.fillRect(px - 6, py, p.w + 12, 8);
+      ctx.fillStyle = '#d4af57'; ctx.fillRect(px - 6, py + 6, p.w + 12, 2);
     }
   }
 
@@ -258,10 +237,8 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     const bx = bw.x - cameraX + (bw.shake > 0 ? Math.sin(animTime * 60) * 4 : 0);
     const by = bw.y - cameraY;
     if (bx < -50 || bx > width + 50 || by + bw.h < -50 || by > height + 50) continue;
-    ctx.fillStyle = '#2d6a4f';
-    ctx.fillRect(bx, by, bw.w, bw.h);
-    ctx.fillStyle = '#40916c';
-    ctx.fillRect(bx + 9, by, 8, bw.h);
+    ctx.fillStyle = '#2d6a4f'; ctx.fillRect(bx, by, bw.w, bw.h);
+    ctx.fillStyle = '#40916c'; ctx.fillRect(bx + 9, by, 8, bw.h);
   }
 
   for (let i = 0; i < world.statues.length; i++) {
@@ -273,19 +250,19 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
       ctx.fillStyle = 'rgba(255, 224, 102, ' + (s.glow * 0.25) + ')';
       ctx.beginPath(); ctx.arc(sx, sy - 35, 52, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = '#495057';
-    ctx.fillRect(sx - 22, sy - 12, 44, 12);
+    ctx.fillStyle = '#495057'; ctx.fillRect(sx - 22, sy - 12, 44, 12);
     ctx.fillStyle = '#6c757d';
     ctx.beginPath(); ctx.arc(sx, sy - 30, 15, 0, Math.PI * 2); ctx.arc(sx, sy - 50, 9, 0, Math.PI * 2); ctx.fill();
   }
 
   const smX = world.blacksmith.x - cameraX;
   const smY = world.blacksmith.y - cameraY;
-if (smX > -120 && smX < width + 120 && smY > -150 && smY < height + 150) {
-drawBlacksmith(ctx, smX, smY, animTime);
-}
-if (world.tailor) {
-const tlX = world.tailor.x - cameraX;
+  if (smX > -120 && smX < width + 120 && smY > -150 && smY < height + 150) {
+    drawBlacksmith(ctx, smX, smY, animTime);
+  }
+
+  if (world.tailor) {
+    const tlX = world.tailor.x - cameraX;
 const tlY = world.tailor.y - cameraY;
 if (tlX > -140 && tlX < width + 140 && tlY > -150 && tlY < height + 150) {
 drawTailorShop(ctx, tlX, tlY, animTime);
