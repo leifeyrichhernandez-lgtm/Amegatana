@@ -1,3 +1,4 @@
+```javascript
 let cachedSky = null;
 let cachedHeight = 0;
 
@@ -99,12 +100,10 @@ function drawTailorShop(ctx, tx, ty, animTime) {
   ctx.fillStyle = '#e0be9c'; ctx.beginPath(); ctx.arc(tx + 26, ty - 56 + bow, 7, 0, Math.PI * 2); ctx.fill();
 }
 
-function drawShogunCastle(ctx, cx, cy, w, animTime) {
-  // Kæmpe stenfundament & borgmure i baggrunden
+function drawShogunCastle(ctx, cx, cy, w, animTime, gateClosed) {
   ctx.fillStyle = '#16181d';
   ctx.fillRect(cx + 80, cy - 380, w - 120, 380);
 
-  // Røde tronsal-søjler & guldpaneler inde i borgen
   ctx.fillStyle = '#4a0e0e';
   for (let px = cx + 260; px < cx + w - 120; px += 220) {
     ctx.fillRect(px, cy - 380, 26, 380);
@@ -114,14 +113,12 @@ function drawShogunCastle(ctx, cx, cy, w, animTime) {
     ctx.fillStyle = '#4a0e0e';
   }
 
-  // Kæmpe pagode-tårn over tronsalen
   const keepX = cx + 1050;
   ctx.fillStyle = '#121318';
   ctx.fillRect(keepX - 280, cy - 540, 560, 160);
   ctx.fillStyle = '#1c1e26';
   ctx.fillRect(keepX - 200, cy - 680, 400, 140);
 
-  // Tre etager af massive mørke/røde borgtage med guldkanter
   [
     { y: cy - 380, hw: 880, h: 42 },
     { y: cy - 540, hw: 340, h: 36 },
@@ -139,18 +136,30 @@ function drawShogunCastle(ctx, cx, cy, w, animTime) {
     ctx.fillRect(keepX - rf.hw + 12, rf.y - 4, (rf.hw - 12) * 2, 4);
   });
 
-  // Gyldne shachihoko-spir på toppen af borgen
   ctx.fillStyle = '#ffd43b';
   ctx.fillRect(keepX - 185, cy - 738, 12, 26);
   ctx.fillRect(keepX + 173, cy - 738, 12, 26);
 
-  // KÆMPE BORGPORT (Otemon-porten ved indgangen cx)
   ctx.fillStyle = '#1c1917';
   ctx.fillRect(cx - 20, cy - 310, 130, 310);
-  // Åben mørk portåbning man går lige igennem!
+
   ctx.fillStyle = '#090a0d';
   ctx.fillRect(cx + 12, cy - 230, 68, 230);
-  // Røde port-søjler, jernbeslag & tag over borgporten
+  if (gateClosed) {
+    ctx.fillStyle = '#3b1c12';
+    ctx.fillRect(cx + 12, cy - 230, 68, 230);
+    ctx.fillStyle = '#212529';
+    ctx.fillRect(cx + 44, cy - 230, 4, 230);
+    for (let gy = cy - 205; gy < cy - 10; gy += 45) {
+      ctx.fillRect(cx + 12, gy, 68, 7);
+    }
+    ctx.fillStyle = '#ffd43b';
+    ctx.beginPath();
+    ctx.arc(cx + 38, cy - 115, 4, 0, Math.PI * 2);
+    ctx.arc(cx + 54, cy - 115, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   ctx.fillStyle = '#8c1d1d';
   ctx.fillRect(cx, cy - 260, 16, 260);
   ctx.fillRect(cx + 76, cy - 260, 16, 260);
@@ -164,12 +173,10 @@ function drawShogunCastle(ctx, cx, cy, w, animTime) {
   ctx.fill();
   ctx.fillStyle = '#ffd43b';
   ctx.fillRect(cx - 42, cy - 309, 176, 4);
-  // Gyldent dæmon-emblem over porten
   ctx.beginPath();
   ctx.arc(cx + 46, cy - 275, 16, 0, Math.PI * 2);
   ctx.fill();
 
-  // Brændende fakler ved porten & inde i tronsalen
   const fl = Math.sin(animTime * 16) * 3;
   [cx - 34, cx + 124, cx + 520, cx + 960, cx + 1420].forEach((fx) => {
     ctx.fillStyle = '#2b2d30';
@@ -213,12 +220,11 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     ctx.fill();
   }
 
-  // Kæmpe borg ved slutbossen (tegnes bag platforme, fjender og spiller)
   if (world.castle) {
     const csX = world.castle.x - cameraX;
     const csY = world.castle.y - cameraY;
     if (csX + world.castle.w > -100 && csX < width + 100) {
-      drawShogunCastle(ctx, csX, csY, world.castle.w, animTime);
+      drawShogunCastle(ctx, csX, csY, world.castle.w, animTime, world.castleGate && world.castleGate.closed);
     }
   }
 
@@ -273,8 +279,8 @@ export function drawWorld(ctx, world, cameraX, cameraY, width, height, animTime)
     ctx.beginPath(); ctx.arc(sx, sy - 30, 15, 0, Math.PI * 2); ctx.arc(sx, sy - 50, 9, 0, Math.PI * 2); ctx.fill();
   }
 
-const smX = world.blacksmith.x - cameraX;
-const smY = world.blacksmith.y - cameraY;
+  const smX = world.blacksmith.x - cameraX;
+  const smY = world.blacksmith.y - cameraY;
 if (smX > -120 && smX < width + 120 && smY > -150 && smY < height + 150) {
 drawBlacksmith(ctx, smX, smY, animTime);
 }
