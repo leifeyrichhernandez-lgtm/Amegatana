@@ -32,36 +32,64 @@ export function drawNinja(ctx, e, cx, cy) {
 
   if (e.type === 'finalBoss') {
     ctx.scale(3.0, 3.0);
+    ctx.fillStyle = '#2b0505';
+    ctx.beginPath();
+    ctx.moveTo(-10, -48);
+    ctx.lineTo(-28, -4 + Math.sin(e.anim * 7) * 3);
+    ctx.lineTo(-4, -4);
+    ctx.closePath();
+    ctx.fill();
+
     drawLegs(ctx, e.anim, '#2b0909', '#140404', 1.0);
-    ctx.fillStyle = flash ? '#ffffff' : '#6b1111';
-    ctx.fillRect(-13, -48, 26, 26);
+    ctx.fillStyle = flash ? '#ffffff' : '#5c0a0a';
+    ctx.fillRect(-14, -49, 28, 27);
+    ctx.fillStyle = '#8c1d1d';
+    ctx.fillRect(-12, -45, 24, 18);
     ctx.strokeStyle = '#ffd43b';
     ctx.lineWidth = 1.4;
-    ctx.strokeRect(-12, -46, 24, 15);
-    ctx.fillStyle = '#4a0b0b';
-    ctx.fillRect(-17, -48, 8, 14);
-    ctx.fillRect(9, -48, 8, 14);
+    ctx.strokeRect(-12, -46, 24, 18);
+    ctx.beginPath();
+    ctx.moveTo(-12, -40); ctx.lineTo(12, -40);
+    ctx.moveTo(-12, -34); ctx.lineTo(12, -34);
+    ctx.stroke();
+
+    [-19, 10].forEach((sx) => {
+      ctx.fillStyle = '#3b0707';
+      ctx.fillRect(sx, -50, 9, 16);
+      ctx.strokeStyle = '#ffd43b';
+      ctx.strokeRect(sx, -50, 9, 16);
+    });
+
     ctx.fillStyle = '#c99b72';
-    ctx.beginPath(); ctx.arc(0, -54, 6.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ff2a2a';
-    ctx.fillRect(2, -56, 3.5, 1.8);
+    ctx.beginPath(); ctx.arc(0, -55, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9e1919';
+    ctx.fillRect(-5, -55, 11, 5.5);
+    ctx.fillStyle = '#ffec99';
+    ctx.fillRect(2, -57, 3.8, 2);
+
     ctx.fillStyle = '#14161a';
-    ctx.beginPath(); ctx.moveTo(-16, -55); ctx.lineTo(0, -68); ctx.lineTo(16, -55); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-18, -56); ctx.lineTo(0, -70); ctx.lineTo(18, -56); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#ffd43b';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(-5, -64); ctx.lineTo(-15, -77); ctx.moveTo(5, -64); ctx.lineTo(15, -77); ctx.stroke();
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-5, -65); ctx.lineTo(-17, -80);
+    ctx.moveTo(5, -65); ctx.lineTo(17, -80);
+    ctx.moveTo(0, -67); ctx.lineTo(0, -77);
+    ctx.stroke();
 
     ctx.save();
     ctx.translate(6, -38);
     ctx.rotate(atk ? 0.08 : (wind ? -2.1 : -0.7));
     ctx.fillStyle = '#111'; ctx.fillRect(0, -2, 12, 4);
     ctx.fillStyle = '#ffd43b'; ctx.fillRect(11, -5, 3, 10);
-    ctx.fillStyle = wind ? '#ff8787' : '#f8f9fa'; ctx.fillRect(14, -2.2, 54, 4.4);
+    const bladeCol = e.attackKind === 2 ? '#ff922b' : (e.attackKind === 1 ? '#ffa8a8' : '#f8f9fa');
+    ctx.fillStyle = wind ? '#ff6b6b' : bladeCol;
+    ctx.fillRect(14, -2.4, 56, 4.8);
     ctx.restore();
 
     if (atk) {
-      ctx.fillStyle = 'rgba(255, 70, 70, 0.35)';
-      ctx.beginPath(); ctx.arc(14, -36, 68, -0.8, 0.8); ctx.lineTo(14, -36); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = e.attackKind === 2 ? 'rgba(255, 146, 43, 0.4)' : 'rgba(255, 70, 70, 0.38)';
+      ctx.beginPath(); ctx.arc(14, -36, 70, -0.8, 0.8); ctx.lineTo(14, -36); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
     return;
